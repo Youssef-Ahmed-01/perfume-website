@@ -1,0 +1,18 @@
+# env / secrets
+.env
+*.env.local
+# node / next
+node_modules/
+.next/
+out/
+# python / django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+staticfiles/
+media/
+db.sqlite3
+# misc
+.DS_Store
+*.log
