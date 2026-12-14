@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from . import views
+from . import auth_views, views
 
 router = DefaultRouter()
 router.register("collections", views.CollectionViewSet, basename="collection")
@@ -14,6 +14,12 @@ router.register("reviews", views.ReviewViewSet, basename="review")
 
 urlpatterns = [
     path("", include(router.urls)),
+    path("auth/register/", auth_views.register, name="auth-register"),
+    path("auth/login/", auth_views.login, name="auth-login"),
+    path("auth/logout/", auth_views.logout, name="auth-logout"),
+    path("auth/me/", auth_views.me, name="auth-me"),
+    path("auth/forgot-password/", auth_views.forgot_password, name="auth-forgot-password"),
+    path("auth/reset-password/", auth_views.reset_password, name="auth-reset-password"),
     path("settings/", views.store_settings, name="store-settings"),
     path("cart/quote/", views.cart_quote, name="cart-quote"),
     path("checkout/", views.checkout, name="checkout"),

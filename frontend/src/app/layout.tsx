@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import { Footer, Header } from "@/components/ui";
+import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "DEEP — Fragrances",
-  description: "DEEP fragrances for Egypt. Perfumes and bundles, prices in EGP, Cash on Delivery.",
+  title: BRAND.title,
+  description: BRAND.description,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

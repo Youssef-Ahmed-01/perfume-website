@@ -96,3 +96,11 @@ StoreSettings (70 EGP / free over 2,000 EGP / 2-5 days) are configurable
 defaults, not final until confirmed. Next: custom Admin dashboard in Next.js + customer auth endpoints.
 Design: Warm Ivory #F3EEDF / Charcoal #252722, colour by scent family
 (not gender), no coupon codes, offers automatic from Admin.
+
+## Documentation
+- [Diff audit vs prototype](docs/DIFF-AUDIT.md)
+- [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Admin guide](docs/ADMIN-GUIDE.md)
+- [Launch checklist](docs/LAUNCH-CHECKLIST.md) · [Decisions](docs/DECISIONS.md)
+- Brand identity lives in `frontend/src/lib/brand.ts` (one place to rename).
+- Customer accounts: register/login/forgot-password at `/account` (email is console-stub until SMTP env vars are set — see `.env.example`).
+- Launch Admin is Django Admin (custom dashboard deferred for speed — see docs/DECISIONS.md).

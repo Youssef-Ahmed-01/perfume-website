@@ -7,6 +7,9 @@ export type Offer = { id:number; name:string; offer_type:string; buy_quantity:nu
 export type Settings = { delivery_fee:string; free_delivery_threshold:string; delivery_estimate:string; contact_email:string; contact_phone:string; whatsapp:string; instagram:string; announcement:string; card_payment_enabled:boolean };
 export type Paged<T> = { count:number; next:string|null; previous:string|null; results:T[] };
 export type Quote = { items:{type:string;id:number;name:string;quantity:number;unit_price:string;line_total:string}[]; subtotal_before_offers:string; offer_discount:string; offer_breakdown:{offer:string;discount:string}[]; hints:{offer:string;add_more:number;message:string}[]; subtotal_after_offers:string; delivery_fee:string; free_delivery_threshold:string; amount_to_free_delivery:string; total:string; currency:string };
+export type AuthUser = { id:number; name:string; email:string; phone:string; role:string };
+export type AuthResponse = { token:string; user:AuthUser };
+export type CustomerOrder = { code:string; status:string; payment_method:string; payment_status:string; total:string; delivery_fee:string; created_at:string; items:{name:string;quantity:number;line_total:string}[] };
 
 export function apiBase(): string {
   const env = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -23,10 +26,41 @@ export function apiBase(): string {
   return env.replace(/\/$/, "");
 }
 
+// Customer auth token (DRF authtoken). Stored only in this browser;
+// logout/reset revoke it server-side. Guest cart/orders are unaffected.
+const TOKEN_KEY = "deep_auth_token";
+export function getAuthToken(): string | null {
+  try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
+}
+export function setAuthToken(token: string | null) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch { /* private mode etc: session just will not persist */ }
+}
+
+function errorMessage(data: unknown, status: number): string {
+  const d = data as Record<string, unknown> | null;
+  if (d && typeof d.detail === "string") return d.detail;
+  // DRF field errors: {email: ["..."], password: ["..."]}
+  if (d) {
+    const parts: string[] = [];
+    for (const [field, value] of Object.entries(d)) {
+      const msgs = Array.isArray(value) ? value : [value];
+      for (const m of msgs) if (typeof m === "string") parts.push(field === "non_field_errors" ? m : `${field}: ${m}`);
+    }
+    if (parts.length) return parts.join(" ");
+  }
+  return `Request failed (${status})`;
+}
+
 export async function api<T>(path:string, init?:RequestInit):Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, { ...init, headers:{ "Content-Type":"application/json", ...(init?.headers||{}) }, cache:"no-store" });
+  const headers: Record<string,string> = { "Content-Type":"application/json", ...((init?.headers as Record<string,string>)||{}) };
+  const token = typeof window !== "undefined" ? getAuthToken() : null;
+  if (token && !headers.Authorization) headers.Authorization = `Token ${token}`;
+  const res = await fetch(`${apiBase()}${path}`, { ...init, headers, cache:"no-store" });
   const data = await res.json().catch(()=>({}));
-  if (!res.ok) throw new Error((data as any)?.detail || `Request failed (${res.status})`);
+  if (!res.ok) throw new Error(errorMessage(data, res.status));
   return data as T;
 }
 

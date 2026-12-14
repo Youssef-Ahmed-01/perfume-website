@@ -65,10 +65,11 @@ class Product(TimeStamped):
     image_notes_url = models.URLField(blank=True)
     image_box_url = models.URLField(blank=True)
     active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0, help_text="Shop order (featured).")
     is_test = models.BooleanField(default=False, help_text="Test catalogue item; replace before launch.")
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["sort_order", "name"]
         indexes = [models.Index(fields=["active", "gender"]), models.Index(fields=["scent_family"])]
 
     def save(self, *args, **kwargs):
