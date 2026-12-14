@@ -1,0 +1,60 @@
+"use client";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+
+export type CartLine = { type:"variant"|"bundle"; id:number; quantity:number; name:string; unit_price:string; slug?:string; scent_family?:string };
+export type WishItem = { id:number; name:string; slug:string; price:string; scent_family:string; gender_label:string };
+export type GuestOrder = { code:string; total:string; phone:string; date:string };
+
+type Store = {
+  cart:CartLine[]; addToCart:(l:Omit<CartLine,"quantity">,qty?:number)=>void;
+  setQty:(type:string,id:number,qty:number)=>void; removeLine:(type:string,id:number)=>void; clearCart:()=>void;
+  cartCount:number; cartOpen:boolean; setCartOpen:(v:boolean)=>void;
+  wishlist:WishItem[]; toggleWish:(w:WishItem)=>boolean; isWished:(id:number)=>boolean;
+  toast:string; showToast:(m:string)=>void;
+  guestOrders:GuestOrder[]; saveGuestOrder:(o:GuestOrder)=>void;
+};
+const Ctx = createContext<Store|null>(null);
+export const useStore = () => { const s=useContext(Ctx); if(!s) throw new Error("store"); return s; };
+
+function load<T>(key:string, fallback:T):T { try{ const v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch{ return fallback; } }
+
+export function StoreProvider({children}:{children:React.ReactNode}) {
+  const [cart,setCart]=useState<CartLine[]>([]);
+  const [wishlist,setWishlist]=useState<WishItem[]>([]);
+  const [guestOrders,setGuestOrders]=useState<GuestOrder[]>([]);
+  const [cartOpen,setCartOpen]=useState(false);
+  const [toast,setToast]=useState("");
+  const timer=useRef<any>(null);
+  const ready=useRef(false);
+
+  useEffect(()=>{ setCart(load("deep_cart",[])); setWishlist(load("deep_wishlist",[])); setGuestOrders(load("deep_guest_orders",[])); ready.current=true; },[]);
+  useEffect(()=>{ if(ready.current) localStorage.setItem("deep_cart",JSON.stringify(cart)); },[cart]);
+  useEffect(()=>{ if(ready.current) localStorage.setItem("deep_wishlist",JSON.stringify(wishlist)); },[wishlist]);
+  useEffect(()=>{ if(ready.current) localStorage.setItem("deep_guest_orders",JSON.stringify(guestOrders)); },[guestOrders]);
+
+  const showToast=useCallback((m:string)=>{ setToast(m); clearTimeout(timer.current); timer.current=setTimeout(()=>setToast(""),2600); },[]);
+  const addToCart=useCallback((l:Omit<CartLine,"quantity">,qty=1)=>{
+    setCart(prev=>{ const ex=prev.find(x=>x.type===l.type&&x.id===l.id);
+      if(ex) return prev.map(x=>x===ex?{...x,quantity:Math.min(99,x.quantity+qty)}:x);
+      return [...prev,{...l,quantity:qty}]; });
+    showToast(`Added ${l.name} to cart`);
+  },[showToast]);
+  const setQty=useCallback((type:string,id:number,qty:number)=>{
+    setCart(prev=> qty<1 ? prev.filter(x=>!(x.type===type&&x.id===id)) : prev.map(x=>x.type===type&&x.id===id?{...x,quantity:Math.min(99,qty)}:x));
+  },[]);
+  const removeLine=useCallback((type:string,id:number)=>setCart(prev=>prev.filter(x=>!(x.type===type&&x.id===id))),[]);
+  const clearCart=useCallback(()=>setCart([]),[]);
+  const toggleWish=useCallback((w:WishItem)=>{
+    let added=false;
+    setWishlist(prev=>{ if(prev.some(x=>x.id===w.id)) return prev.filter(x=>x.id!==w.id); added=true; return [...prev,w]; });
+    return added;
+  },[]);
+  const isWished=useCallback((id:number)=>wishlist.some(x=>x.id===id),[wishlist]);
+  const saveGuestOrder=useCallback((o:GuestOrder)=>setGuestOrders(prev=>[o,...prev.filter(x=>x.code!==o.code)].slice(0,20)),[]);
+
+  const value=useMemo<Store>(()=>({cart,addToCart,setQty,removeLine,clearCart,cartCount:cart.reduce((a,x)=>a+x.quantity,0),cartOpen,setCartOpen,wishlist,toggleWish,isWished,toast,showToast,guestOrders,saveGuestOrder}),
+    [cart,addToCart,setQty,removeLine,clearCart,cartOpen,wishlist,toggleWish,isWished,toast,showToast,guestOrders,saveGuestOrder]);
+  return <Ctx.Provider value={value}>{children}
+    {toast && <div aria-live="polite" className="pointer-events-none fixed bottom-24 left-1/2 z-[90] -translate-x-1/2 whitespace-nowrap rounded-full bg-charcoal px-5 py-3 text-sm font-semibold text-ivory shadow-xl">{toast}</div>}
+  </Ctx.Provider>;
+}

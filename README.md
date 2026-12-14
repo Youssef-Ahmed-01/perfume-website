@@ -68,13 +68,31 @@ Signed-in: `GET my-orders/`, `POST my-orders/<code>/cancel/`, `wishlist/`,
 Admin-only writes: POST/PUT/DELETE on collections/products/bundles/offers
 (staff users only; Admin is never linked from the public shop).
 
+## Shop front end (Step 4, 2026-12-14)
+Routes: / shop (Perfumes/Bundles tabs, live search, sort, Shop-by-mood
+colours, pagination 12/page, scent finder, quick view, wishlist),
+/product/<slug>, /bundle/<slug>, /cart (+ slide-in cart drawer),
+/checkout (guest Cash on Delivery, card coming soon), /track
+(order code + phone, lost-code recovery, guest orders on this device),
+/contact, /account (sign-in UI only — backend auth endpoints are the
+next step, login is not faked), /wishlist, /policies.
+Guest cart/wishlist/orders persist in the browser (localStorage).
+No admin link anywhere in the public shop; no coupon field anywhere.
+Product/bundle images are elegant TEST placeholders until real photos
+are added in Admin. Contact details are empty in StoreSettings and the
+Contact page says so honestly — never invent them.
+Phone testing on the same Wi-Fi: open http://192.168.1.10:3000
+(laptop LAN IP; update docker-compose ALLOWED_HOSTS/CORS if it changes),
+or via Tailscale http://100.107.37.11:3000. Local only — not public.
+
 ## Status
-Step 3 (2026-12-14): data model + Django Admin + core API built and tested.
+Step 4 (2026-12-14): shop front end built against the real API and
+verified (build, screenshots, test order cleaned up, backend tests).
+Step 3: data model + Django Admin + core API built and tested.
 Catalogue in the database is the seeded TEST set (20 perfumes, 3 bundles,
 marked `is_test`) — replace with real products, prices and photos before
 launch. No live offers, no real contact details, delivery figures in
 StoreSettings (70 EGP / free over 2,000 EGP / 2-5 days) are configurable
-defaults, not final until confirmed. Next: shop frontend + custom Admin
-dashboard in Next.js.
+defaults, not final until confirmed. Next: custom Admin dashboard in Next.js + customer auth endpoints.
 Design: Warm Ivory #F3EEDF / Charcoal #252722, colour by scent family
 (not gender), no coupon codes, offers automatic from Admin.

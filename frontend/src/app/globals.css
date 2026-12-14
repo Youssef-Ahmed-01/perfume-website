@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background-color: #F3EEDF;
-  color: #252722;
-}
+html { scroll-behavior: smooth; }
+body { background-color: #F3EEDF; color: #252722; overflow-x: hidden; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
