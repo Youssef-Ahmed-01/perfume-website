@@ -1,11 +1,12 @@
 # DEEP
 
 Perfume e-commerce store for Egypt. English only, prices in EGP, mobile-first.
-Cash on Delivery from day one; card payment (Paymob) is coming soon and not connected yet.
+Cash on Delivery from day one; card payment (Paymob) is coming soon and not
+connected yet — the server rejects card payment instead of faking it.
 
 ## Stack
 - Frontend: Next.js + TypeScript + Tailwind CSS (`frontend/`)
-- Backend: Django + Django REST Framework (`backend/`)
+- Backend: Django + Django REST Framework (`backend/`, apps: `core`, `shop`)
 - Database: PostgreSQL
 - Docker Compose for local development
 
@@ -13,21 +14,67 @@ Cash on Delivery from day one; card payment (Paymob) is coming soon and not conn
 ```bash
 cp .env.example .env   # local dev defaults only
 docker compose up -d --build
+docker compose run --rm backend python manage.py seed_test_catalogue  # TEST data only
 ```
 Then open:
 - Shop (frontend): http://localhost:3000
 - API health: http://localhost:8000/api/health/
-- Django admin: http://localhost:8000/admin/ (no admin account exists yet - create one deliberately later)
+- Django Admin: http://localhost:8000/admin/
 
-Useful commands:
+## Create your Admin account (Youssef only)
+No admin account exists yet, on purpose. Create your own superuser — you type
+the password yourself in your Terminal, never send it in chat:
 ```bash
-docker compose ps
-docker compose logs -f
-docker compose down        # stop (data volume is kept)
+cd ~/deep-website
+docker compose run --rm backend python manage.py createsuperuser
 ```
 
+## Tests
+```bash
+docker compose run --rm backend python manage.py test shop core
+```
+
+## Data model (`backend/shop/models.py`)
+Collection, Product (inspired-by, quote, notes, scent family, gender;
+Unisex appears in Men's/Women's/Unisex without duplication), ProductVariant
+(SKU, size_ml, EGP price, stock), Bundle + BundleItem (component variants,
+availability derived from component stock), Offer, CustomerProfile (roles;
+last owner cannot be demoted), Address, Order + OrderItem snapshots
+(order/payment status separate, idempotency key), InventoryMovement,
+Review (delivered orders only, moderated), WishlistItem, StoreSettings
+(delivery/contact, edited in Admin), AuditLog.
+
+Locked rules in `backend/shop/services.py`: no coupon codes; offers apply
+automatically (Buy X Get Y cheapest free, percent-at-quantity, flat percent;
+scope all / only selected / all except selected; priority order; never
+double-discount; bundles excluded); free delivery calculated after offers;
+aggregate stock validation incl. bundle components; atomic order creation
+and stock deduction; cancel restores stock, delivered cannot cancel;
+Egyptian phone validation (+20/0020 normalised); tracking requires order
+code + phone and never reveals address/name/email; lost-code recovery
+(name+email+phone) reveals only code/status/city.
+
+## API (base http://localhost:8000/api/)
+Public read: `GET collections/`, `GET products/` (`?search=` matches name +
+inspired-by, `?collection=mens|womens|unisex`, `?scent_family=`,
+`?ordering=price_asc|price_desc|newest`, 12 per page), `GET products/<slug>/`,
+`GET bundles/` (search also matches bundle contents), `GET offers/` (live only),
+`GET settings/`, `GET reviews/` (approved only).
+Public actions: `POST cart/quote/`, `POST checkout/` (guest Cash on Delivery,
+send `idempotency_key` to prevent duplicates), `POST orders/track/`
+(code + phone), `POST orders/recover-code/` (name + email + phone).
+Signed-in: `GET my-orders/`, `POST my-orders/<code>/cancel/`, `wishlist/`,
+`POST reviews/` (delivered order item, starts unapproved).
+Admin-only writes: POST/PUT/DELETE on collections/products/bundles/offers
+(staff users only; Admin is never linked from the public shop).
+
 ## Status
-Scaffold only (2026-12-14): landing placeholder + API health endpoint.
-No real products, prices, contact details, offers, or admin accounts yet.
-Design: Warm Ivory #F3EEDF / Charcoal #252722, colour by scent family (not gender),
-no coupon codes, offers automatic from Admin, free delivery calculated after offers.
+Step 3 (2026-12-14): data model + Django Admin + core API built and tested.
+Catalogue in the database is the seeded TEST set (20 perfumes, 3 bundles,
+marked `is_test`) — replace with real products, prices and photos before
+launch. No live offers, no real contact details, delivery figures in
+StoreSettings (70 EGP / free over 2,000 EGP / 2-5 days) are configurable
+defaults, not final until confirmed. Next: shop frontend + custom Admin
+dashboard in Next.js.
+Design: Warm Ivory #F3EEDF / Charcoal #252722, colour by scent family
+(not gender), no coupon codes, offers automatic from Admin.

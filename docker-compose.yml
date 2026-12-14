@@ -26,6 +26,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-deep_local_dev_only}
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+    volumes:
+      - ./backend:/app  # local dev: code + migrations live on the laptop
     ports:
       - "8000:8000"
     depends_on:
