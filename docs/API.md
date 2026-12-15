@@ -1,4 +1,4 @@
-# DEEP — API
+# ANPU — API
 
 > Status: draft, 14 December 2026. This document describes the backend
 > Application Programming Interface (API) as read from the repository copy
@@ -44,7 +44,7 @@ Anyone can read these. No login needed.
 
 Product list options, per the repository README:
 
-- `?search=` matches the DEEP product name and the inspired-by perfume name.
+- `?search=` matches the ANPU product name and the inspired-by perfume name.
 - `?collection=mens|womens|unisex` filters by collection. A Unisex perfume
   appears in all three collections without database duplication.
 - `?scent_family=` filters by scent family (the Shop by mood colours).

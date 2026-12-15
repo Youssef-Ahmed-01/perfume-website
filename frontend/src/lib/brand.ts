@@ -1,11 +1,13 @@
-/** Single place to swap brand identity if the name changes.
- *  DEEP is the working name (replacement not chosen yet, 2026-12-14). */
+/** Single place for brand identity.
+ *  Brand renamed DEEP -> ANPU on 2026-12-15 (DEEP already used in Egypt).
+ *  Always write ANPU, never ANUBIS, in customer-facing copy. */
 export const BRAND = {
-  name: "DEEP",
-  displayName: "Deep",
+  name: "ANPU",
+  displayName: "Anpu",
   tagline: "Fragrances",
-  logoSrc: "/brand/logo.png",
-  logoAlt: "DEEP Fragrances",
-  title: "DEEP — Fragrances",
-  description: "DEEP fragrances for Egypt. Perfumes and bundles, prices in EGP, Cash on Delivery.",
+  logoSrc: "/brand/anpu-header-compact-dark-transparent.png",
+  footerLogoSrc: "/brand/anpu-header-light-transparent.png",
+  logoAlt: "ANPU Fragrances",
+  title: "ANPU \u2014 Fragrances",
+  description: "ANPU fragrances for Egypt. Perfumes and bundles, prices in EGP, Cash on Delivery.",
 };

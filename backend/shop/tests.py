@@ -44,9 +44,9 @@ class PhoneTests(TestCase):
 class OfferEngineTests(TestCase):
     def setUp(self):
         StoreSettings.load()
-        self.a, self.va = make_product("Deep Aqua", 850)
-        self.b, self.vb = make_product("Deep Verve", 900)
-        self.c, self.vc = make_product("Deep Noir", 950)
+        self.a, self.va = make_product("Anpu Aqua", 850)
+        self.b, self.vb = make_product("Anpu Verve", 900)
+        self.c, self.vc = make_product("Anpu Noir", 950)
 
     def quote(self, items):
         return services.quote_cart(items)
@@ -132,8 +132,8 @@ class OfferEngineTests(TestCase):
 class OrderFlowTests(TestCase):
     def setUp(self):
         StoreSettings.load()
-        self.a, self.va = make_product("Deep Aqua", 850, stock=5)
-        self.b, self.vb = make_product("Deep Noir", 950, stock=5)
+        self.a, self.va = make_product("Anpu Aqua", 850, stock=5)
+        self.b, self.vb = make_product("Anpu Noir", 950, stock=5)
         self.bundle = Bundle.objects.create(name="Duo Bundle", price=Decimal("1600"), active=True)
         BundleItem.objects.create(bundle=self.bundle, variant=self.va, quantity=1)
         BundleItem.objects.create(bundle=self.bundle, variant=self.vb, quantity=1)
@@ -146,8 +146,8 @@ class OrderFlowTests(TestCase):
         self.assertEqual(self.va.stock, 3)
         self.assertEqual(order.phone, "01012345678")
         self.assertEqual(order.payment_status, "pending_collection")
-        self.assertEqual(order.items.first().product_name, "Deep Aqua")
-        self.assertTrue(order.code.startswith("DEEP-"))
+        self.assertEqual(order.items.first().product_name, "Anpu Aqua")
+        self.assertTrue(order.code.startswith("ANPU-"))
 
     def test_bundle_order_deducts_components(self):
         services.create_order(checkout_data([{"type": "bundle", "id": self.bundle.id, "quantity": 2}]))
@@ -208,7 +208,7 @@ class OrderFlowTests(TestCase):
 class TrackingPrivacyTests(TestCase):
     def setUp(self):
         StoreSettings.load()
-        _, self.va = make_product("Deep Aqua", 850, stock=5)
+        _, self.va = make_product("Anpu Aqua", 850, stock=5)
         self.order, _ = services.create_order(checkout_data(
             [{"type": "variant", "id": self.va.id, "quantity": 1}]))
 
@@ -236,25 +236,25 @@ class ApiTests(TestCase):
         self.client = APIClient()
         for slug, name in [("mens", "Men's"), ("womens", "Women's"), ("unisex", "Unisex")]:
             Collection.objects.create(name=name, slug=slug)
-        self.uni, self.vuni = make_product("Deep Aqua", 850, gender="unisex",
+        self.uni, self.vuni = make_product("Anpu Aqua", 850, gender="unisex",
                                            inspired_by="Wood Sage Test")
-        self.mens, self.vmens = make_product("Deep Oud", 1150, gender="mens", family="woody_oud")
+        self.mens, self.vmens = make_product("Anpu Oud", 1150, gender="mens", family="woody_oud")
 
     def test_products_search_by_inspired_by(self):
         response = self.client.get("/api/products/?search=Wood Sage")
         self.assertEqual(response.status_code, 200)
         names = [p["name"] for p in response.data["results"]] if "results" in response.data else \
             [p["name"] for p in response.data]
-        self.assertIn("Deep Aqua", names)
+        self.assertIn("Anpu Aqua", names)
 
     def test_unisex_in_mens_and_womens_collections(self):
         for collection in ["mens", "womens", "unisex"]:
             response = self.client.get(f"/api/products/?collection={collection}")
             data = response.data["results"] if "results" in response.data else response.data
-            self.assertIn("Deep Aqua", [p["name"] for p in data], collection)
+            self.assertIn("Anpu Aqua", [p["name"] for p in data], collection)
         response = self.client.get("/api/products/?collection=womens")
         data = response.data["results"] if "results" in response.data else response.data
-        self.assertNotIn("Deep Oud", [p["name"] for p in data])
+        self.assertNotIn("Anpu Oud", [p["name"] for p in data])
 
     def test_guest_checkout_and_tracking_api(self):
         response = self.client.post("/api/checkout/", checkout_data(

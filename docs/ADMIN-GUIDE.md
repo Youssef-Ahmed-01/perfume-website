@@ -1,7 +1,7 @@
-# DEEP — Admin Guide
+# ANPU — Admin Guide
 
 > For Youssef. Plain steps for running the store in Django Admin.
-> Status: draft, 14 December 2026. DEEP is the working brand name only;
+> Status: draft, 14 December 2026. ANPU is the brand name (renamed from DEEP on 2026-12-15);
 > the final name has not been chosen yet.
 >
 > Decision for launch: use Django Admin. The custom Next.js Admin
@@ -18,7 +18,7 @@
 - Do not invent product information, descriptions, notes, claims, contact
   details, or photos. Empty and honest is better than fake. Replace test
   data with real data before launch.
-- There are no coupon codes in DEEP. Offers apply automatically. Do not
+- There are no coupon codes in ANPU. Offers apply automatically. Do not
   look for a Coupons section; there is none, by design.
 - Card payment through Paymob is not connected. Cash on Delivery is the
   only live payment method. Do not tell customers card payment works until
@@ -89,7 +89,7 @@ perfume has one variant.
 
 1. In Admin, open Products and choose Add product.
 2. Fill in the real details only:
-   - Name (the DEEP product name; update later if the brand name changes).
+   - Name (the ANPU product name; update later if the brand name changes).
    - Inspired-by perfume name, if you use one.
    - Gender collection: Men's, Women's, or Unisex. A Unisex perfume
      appears in all three collections automatically. Do not create three

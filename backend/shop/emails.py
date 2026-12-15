@@ -25,7 +25,7 @@ def send_order_confirmation(order_id):
     lines = [
         f"Hi {order.customer_name},",
         "",
-        "Thank you for your order from DEEP Fragrances.",
+        "Thank you for your order from ANPU Fragrances.",
         f"Order code: {order.code}",
         f"Total: {order.total} EGP (Cash on Delivery - pay when it arrives)",
         f"Delivery: {order.delivery_fee} EGP to {order.city}, {order.governorate}",
@@ -39,11 +39,11 @@ def send_order_confirmation(order_id):
         "Track your order on the website with your order code and the "
         "phone number used at checkout.",
         "",
-        "DEEP Fragrances",
+        "ANPU Fragrances",
     ]
     try:
         send_mail(
-            subject=f"Your DEEP order {order.code} is confirmed",
+            subject=f"Your ANPU order {order.code} is confirmed",
             message="\n".join(lines),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[order.email.strip()],

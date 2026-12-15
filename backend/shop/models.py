@@ -264,7 +264,7 @@ class Address(TimeStamped):
 
 
 def generate_order_code():
-    return "DEEP-" + "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(6))
+    return "ANPU-" + "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(6))
 
 
 class Order(TimeStamped):

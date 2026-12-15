@@ -1,7 +1,7 @@
-# DEEP — Launch Checklist
+# ANPU — Launch Checklist
 
 > Status: draft, 14 December 2026. Nothing here is launched yet.
-> DEEP is the working brand name only. The final name has not been chosen.
+> ANPU is the brand name (renamed from DEEP on 2026-12-15). The final name has not been chosen.
 > Checkboxes are empty on purpose: tick them only when really done and
 > checked, not when planned.
 
@@ -98,7 +98,7 @@
 - [ ] Perfumes tab shows perfumes only; Bundles tab shows compact bundle
   cards (2 across on phone). Tabs scroll away naturally; only the slim
   header stays pinned.
-- [ ] Live search finds a perfume by DEEP name and by inspired-by name in
+- [ ] Live search finds a perfume by ANPU name and by inspired-by name in
   under 10 seconds, with a clear button. Bundle search matches bundle
   contents.
 - [ ] Shop by mood buttons carry scent-family colours and fill when

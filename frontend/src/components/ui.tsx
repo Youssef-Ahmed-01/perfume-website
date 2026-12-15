@@ -13,7 +13,7 @@ export const inputCls = "min-h-[52px] w-full rounded-2xl border border-sand bg-w
 export function BottleArt({name,familyKey,imageUrl,test,className=""}:{name:string;familyKey?:string;imageUrl?:string;test?:boolean;className?:string}) {
   const f=family(familyKey||"musk_clean");
   if (imageUrl) return <div className={`relative overflow-hidden ${className}`} style={{background:f.bg}}><img src={imageUrl} alt={name} className="h-full w-full object-cover" loading="lazy"/></div>;
-  const short=name.replace(/^Deep\s+/,"").replace(/\s+Bundle$/,"");
+  const short=name.replace(/^Anpu\s+/,"").replace(/\s+Bundle$/,"");
   return (
     <div className={`relative flex items-end justify-center overflow-hidden ${className}`} style={{background:`radial-gradient(ellipse 90% 70% at 50% 30%, #fffaf0 0%, ${f.bg} 55%, ${f.deep}40 100%)`}} aria-label={`${name} bottle`} role="img">
       <div className="absolute left-1/2 top-[7%] h-[82%] w-[66%] -translate-x-1/2 rounded-t-full border border-white/60 shadow-[inset_0_0_40px_rgba(255,255,255,0.55)]" style={{background:`linear-gradient(180deg, ${f.bg} 0%, #ffffff55 70%, transparent 100%)`}}/>
@@ -23,7 +23,7 @@ export function BottleArt({name,familyKey,imageUrl,test,className=""}:{name:stri
         <div className="h-[7px] w-[34%] bg-[#c9a86a]"/>
         <div className="relative flex aspect-[3/3.9] w-full flex-col items-center justify-center overflow-hidden rounded-[9%] border border-charcoal/20 px-1.5 shadow-[0_22px_38px_rgba(37,39,34,0.28)]" style={{background:`linear-gradient(105deg, #fffdf6 0%, ${f.bg} 48%, #fff8ea 78%, ${f.deep}55 130%)`}}>
           <span className="pointer-events-none absolute inset-y-0 left-[14%] w-[16%] bg-white/50 blur-[6px]" aria-hidden/>
-          <span className="font-serif text-[clamp(19px,4.5vw,30px)] leading-none text-charcoal">Deep</span>
+          <span className="font-serif text-[clamp(19px,4.5vw,30px)] leading-none text-charcoal">ANPU</span>
           <span className="mt-1 text-[7px] font-bold uppercase tracking-[0.34em] text-earth">Fragrances</span>
           <span className="mx-auto my-2.5 h-px w-3/5 bg-sand/80"/>
           <span className="line-clamp-2 text-center text-[10px] font-bold uppercase tracking-[0.14em]" style={{color:f.text}}>{short}</span>
@@ -48,7 +48,7 @@ export function Header() {
       <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between px-3 sm:px-6">
         <button aria-label="Open menu" onClick={()=>setOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-full text-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-earth">☰</button>
         <Link href="/" aria-label={BRAND.logoAlt} className="rounded-lg px-1 py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-earth">
-          <img src={BRAND.logoSrc} alt={BRAND.logoAlt} className="h-11 w-auto object-contain mix-blend-multiply sm:h-12"/>
+          <img src={BRAND.logoSrc} alt={BRAND.logoAlt} className="h-10 w-auto object-contain sm:h-11"/>
         </Link>
         <div className="flex items-center">
           <Link href="/wishlist" aria-label={`Wishlist, ${wishlist.length} items`} className="relative flex h-11 w-11 items-center justify-center rounded-full text-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-earth">♡{wishlist.length>0&&<span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-earth px-1 text-[11px] font-bold text-white">{wishlist.length}</span>}</Link>
@@ -62,7 +62,7 @@ export function Header() {
       <aside className="absolute left-0 top-0 flex h-full w-full flex-col bg-ivory shadow-2xl sm:w-[400px]" aria-label="Menu">
         <div className="flex h-14 items-center justify-between border-b border-sand/50 px-3">
           <button aria-label="Close menu" onClick={()=>setOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full text-2xl">×</button>
-          <img src={BRAND.logoSrc} alt={BRAND.logoAlt} className="h-10 w-auto object-contain mix-blend-multiply"/>
+          <img src={BRAND.logoSrc} alt={BRAND.logoAlt} className="h-9 w-auto object-contain"/>
           <button aria-label="Open cart" onClick={()=>{setOpen(false);setCartOpen(true);}} className="flex h-11 w-11 items-center justify-center rounded-full text-xl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></button>
         </div>
         <nav className="flex-1 overflow-y-auto py-2">
@@ -83,8 +83,8 @@ export function Footer() {
   useEffect(()=>{ api<Settings>("/api/settings/").then(setS).catch(()=>{}); },[]);
   return <footer className="mt-16 bg-charcoal text-ivory">
     <div className="mx-auto grid w-full max-w-[1600px] gap-8 px-5 py-12 sm:grid-cols-3 sm:px-8">
-      <div><span className="inline-block rounded-2xl bg-ivory px-4 py-2"><img src={BRAND.logoSrc} alt={BRAND.logoAlt} className="h-14 w-auto object-contain"/></span>
-      <p className="mt-4 max-w-xs text-sm leading-relaxed text-ivory/70">Fragrance with depth, made for Egypt. Cash on Delivery, prices in EGP.</p></div>
+      <div><img src={BRAND.footerLogoSrc} alt={BRAND.logoAlt} className="h-20 w-auto object-contain"/>
+      <p className="mt-4 max-w-xs text-sm leading-relaxed text-ivory/70">Fragrance with presence, made for Egypt. Cash on Delivery, prices in EGP.</p></div>
       <nav className="flex flex-col gap-1 text-sm" aria-label="Footer">
         <Link className="py-2 hover:underline" href="/">All perfumes</Link>
         <Link className="py-2 hover:underline" href="/?tab=bundles">Bundles</Link>

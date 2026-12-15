@@ -1,8 +1,8 @@
-# DEEP — Decisions
+# ANPU — Decisions
 
 > Status: draft, 14 December 2026. This file records decisions already
 > made, so they are not re-argued or accidentally undone. Estimates are
-> marked as estimates. DEEP is the working brand name only.
+> marked as estimates. ANPU is the brand name (renamed from DEEP on 2026-12-15).
 
 ## Brand and store basics
 

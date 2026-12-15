@@ -5,8 +5,8 @@ from .models import (Address, AuditLog, Bundle, BundleItem, Collection,
                      OrderItem, Product, ProductVariant, Review,
                      StoreSettings, WishlistItem)
 
-admin.site.site_header = "DEEP Admin"
-admin.site.site_title = "DEEP Admin"
+admin.site.site_header = "ANPU Admin"
+admin.site.site_title = "ANPU Admin"
 admin.site.index_title = "Manage products, bundles, offers, orders and settings. No coupon codes — offers apply automatically."
 
 

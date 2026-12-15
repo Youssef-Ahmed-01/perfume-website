@@ -140,7 +140,7 @@ class AuthApiTests(TestCase):
     def test_my_orders_and_wishlist_work_with_token(self):
         token = self.register().data["token"]
         user = User.objects.get(email="customer@example.com")
-        product = Product.objects.create(name="Deep Aqua", active=True, is_test=True)
+        product = Product.objects.create(name="Anpu Aqua", active=True, is_test=True)
         variant = ProductVariant.objects.create(
             product=product, sku="SKU-AUTH-50", size_ml=50,
             price=Decimal("850"), stock=5, active=True)
@@ -176,7 +176,7 @@ class AuthApiTests(TestCase):
 class OrderEmailTests(TestCase):
     def setUp(self):
         StoreSettings.load()
-        product = Product.objects.create(name="Deep Aqua", active=True, is_test=True)
+        product = Product.objects.create(name="Anpu Aqua", active=True, is_test=True)
         self.variant = ProductVariant.objects.create(
             product=product, sku="SKU-EMAIL-50", size_ml=50,
             price=Decimal("850"), stock=5, active=True)

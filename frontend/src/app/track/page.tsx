@@ -50,7 +50,7 @@ function Track(){
       <p className="mt-1 text-sm text-charcoal/65">For your privacy, tracking needs both your order code and the phone number used at checkout.</p>
       <form className="mt-5 space-y-4" onSubmit={e=>{e.preventDefault();track();}}>
         <div><label htmlFor="code" className="mb-1.5 block text-sm font-bold">Order code</label>
-        <input id="code" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="DEEP-XXXXXX" className={inputCls}/></div>
+        <input id="code" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="ANPU-XXXXXX" className={inputCls}/></div>
         <div><label htmlFor="phone" className="mb-1.5 block text-sm font-bold">Mobile number</label>
         <input id="phone" value={phone} onChange={e=>setPhone(e.target.value)} inputMode="tel" placeholder="01012345678" className={inputCls}/></div>
         {error&&<p role="alert" className="rounded-2xl bg-[#F6E3DE] px-4 py-3 font-semibold text-[#7A2E22]">{error}</p>}

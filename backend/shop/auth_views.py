@@ -171,13 +171,13 @@ def forgot_password(request):
         link = f"{settings.FRONTEND_URL}/account?reset_uid={uid}&reset_token={token}"
         try:
             send_mail(
-                subject="Reset your DEEP password",
+                subject="Reset your ANPU password",
                 message=(
                     f"Hi {user.first_name or 'there'},\n\n"
-                    "Use this link to choose a new DEEP password:\n"
+                    "Use this link to choose a new ANPU password:\n"
                     f"{link}\n\n"
                     "If you did not ask for this, you can ignore this email; "
-                    "your password will not change.\n\nDEEP Fragrances"
+                    "your password will not change.\n\nANPU Fragrances"
                 ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[user.email],

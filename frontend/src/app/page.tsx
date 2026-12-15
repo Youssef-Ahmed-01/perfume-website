@@ -186,7 +186,7 @@ function Shop() {
 function ScentFinder({onPick}:{onPick:(mood:string)=>void}) {
   const questions=[
     {q:"When will you wear it most?",options:[["Daytime","fresh"],["Evening","night"],["Every day","musk_clean"]]},
-    {q:"Which feeling sounds like you?",options:[["Clean & fresh","fresh"],["Warm & sweet","warm_sweet"],["Bold & deep","woody_oud"]]},
+    {q:"Which feeling sounds like you?",options:[["Clean & fresh","fresh"],["Warm & sweet","warm_sweet"],["Bold & rich","woody_oud"]]},
     {q:"Pick a note family",options:[["Flowers","floral"],["Wood & oud","woody_oud"],["Spices","spice"]]},
   ] as const;
   const [step,setStep]=useState(0);
