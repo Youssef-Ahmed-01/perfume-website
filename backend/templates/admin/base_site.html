@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }} | ANPU Admin{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">ANPU Admin</a></div>
+{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+:root{
+  --primary:#252722; --secondary:#765C43; --accent:#B9A98B;
+  --primary-fg:#F3EEDF; --body-bg:#F3EEDF; --body-fg:#252722;
+  --body-quiet-color:#5c5648; --body-loud-color:#252722;
+  --header-color:#F3EEDF; --header-branding-color:#F3EEDF;
+  --header-bg:#252722; --header-link-color:#F3EEDF;
+  --breadcrumbs-fg:#E5DFD1; --breadcrumbs-link-fg:#fff;
+  --breadcrumbs-bg:#765C43;
+  --link-fg:#765C43; --link-hover-color:#252722;
+  --link-selected-fg:#765C43;
+  --hairline-color:#E5DFD1; --border-color:#B9A98B;
+  --button-bg:#252722; --button-fg:#F3EEDF;
+  --button-hover-bg:#765C43;
+  --default-button-bg:#252722; --default-button-hover-bg:#765C43;
+  --object-tools-bg:#765C43; --object-tools-hover-bg:#252722;
+  --selected-bg:#E5DFD1; --selected-row:#F3EEDF;
+}
+</style>
+{% endblock %}

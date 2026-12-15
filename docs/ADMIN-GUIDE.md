@@ -15,9 +15,8 @@
   password), an "Admin" link appears in the menu sidebar and an
   "Open Admin" button on your account page, visible only to staff. Keep it that
   way.
-- No Admin account exists on the laptop yet, on purpose. You create your
-  own account when you are ready, and you type the password yourself in
-  your Terminal. Never send the password in chat.
+- Your Admin account is the superuser you created yourself on the laptop.
+  You typed the password yourself in your Terminal; never send it in chat.
 - Do not invent product information, descriptions, notes, claims, contact
   details, or photos. Empty and honest is better than fake. Replace test
   data with real data before launch.
@@ -262,3 +261,31 @@ duplicate Collections and were removed for that reason.
 - Check Back from a perfume returns to the exact place in the shop.
 - Place a test Cash on Delivery order, track it with code plus phone,
   confirm a wrong phone reveals nothing, then clean the test order up.
+
+## Troubleshooting
+
+### Admin page looks plain / unstyled (no colours, plain links)
+That means Django Admin static files (CSS) are not being served. Fixed
+2026-12-15: WhiteNoise now serves `/static/` under gunicorn, and
+`collectstatic` runs in the Docker build and on container start. If it
+ever looks plain again, hard-refresh (Ctrl+Shift+R), then check
+`curl -I http://localhost:8000/static/admin/css/base.css` returns
+`200` with `text/css`. Rebuild with `docker compose up -d --build backend`
+if it does not.
+
+### Shop sign-in says "Failed to fetch" (Brave)
+The shop (port 3000) talks to the backend (port 8000). Verified
+2026-12-15: login works from both `http://localhost:3000` and
+`http://127.0.0.1:3000` origins, and Brave headless loads shop products
+from the backend. If your normal Brave window still says "Failed to
+fetch", the request is being blocked in that browser profile before it
+reaches the backend. Try, in order:
+1. Open `http://localhost:3000/account` exactly (not an old tab) and
+   hard-refresh with Ctrl+Shift+R.
+2. Click the Brave Shields (lion) icon in the address bar for
+   `localhost:3000` and turn Shields down for this site, then retry.
+   Shields can block local cross-port requests in some profiles.
+3. Check `http://localhost:8000/api/health/` opens in the same browser.
+   If that fails too, the backend is down: `docker compose up -d`.
+Do not mix addresses: use `localhost` for both shop and Admin, or
+`127.0.0.1` for both. Both are allowed, but consistency avoids confusion.
