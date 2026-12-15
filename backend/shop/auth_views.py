@@ -58,6 +58,10 @@ def user_payload(user):
         "email": user.email,
         "phone": profile.phone if profile else "",
         "role": profile.role if profile else CustomerProfile.Role.CUSTOMER,
+        # Only ever returned to this signed-in user (register/login/me),
+        # so the shop can show an Admin link to staff and nobody else.
+        "is_staff": bool(user.is_staff),
+        "is_superuser": bool(user.is_superuser),
     }
 
 
@@ -131,6 +135,13 @@ def login(request):
     email = serializer.validated_data["email"].strip().lower()
     user = authenticate(request, username=email,
                         password=serializer.validated_data["password"])
+    if user is None:
+        # Admin accounts made with createsuperuser may have a username that
+        # is not the email; let the owner sign in on the shop by email too.
+        account = User.objects.filter(email__iexact=email).first()
+        if account is not None and account.username != email:
+            user = authenticate(request, username=account.username,
+                                password=serializer.validated_data["password"])
     if user is None or not user.is_active:
         # Same message for unknown email and wrong password.
         return Response({"detail": "Email or password is incorrect."},

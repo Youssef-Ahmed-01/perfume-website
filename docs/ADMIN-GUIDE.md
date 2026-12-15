@@ -10,7 +10,10 @@
 ## Important rules first
 
 - Admin is private. It must never appear to, or be reachable by, customers
-  from the public shop. There is no Admin link in the shop. Keep it that
+  from the public shop. Guests and normal customers see no Admin link.
+  If you sign in on the shop with your admin account (your email and Admin
+  password), an "Admin" link appears in the menu sidebar and an
+  "Open Admin" button on your account page, visible only to staff. Keep it that
   way.
 - No Admin account exists on the laptop yet, on purpose. You create your
   own account when you are ready, and you type the password yourself in

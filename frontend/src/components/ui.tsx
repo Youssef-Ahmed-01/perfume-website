@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { api, Bundle, egp, family, Offer, offerForProduct, offerLabel, Product, Quote, Settings } from "@/lib/api";
+import { adminUrl, api, AuthUser, Bundle, egp, family, getAuthToken, isAdminUser, Offer, offerForProduct, offerLabel, Product, Quote, Settings } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import { BRAND } from "@/lib/brand";
 
@@ -39,7 +39,13 @@ export function Header() {
   const {cartCount,wishlist,setCartOpen}=useStore();
   const [open,setOpen]=useState(false);
   const [settings,setSettings]=useState<Settings|null>(null);
+  const [isAdmin,setIsAdmin]=useState(false);
   useEffect(()=>{ api<Settings>("/api/settings/").then(setSettings).catch(()=>{}); },[]);
+  useEffect(()=>{
+    // Admin link is staff-only: guests/customers never render it.
+    if(!getAuthToken()){ setIsAdmin(false); return; }
+    api<AuthUser>("/api/auth/me/").then(u=>setIsAdmin(isAdminUser(u))).catch(()=>setIsAdmin(false));
+  },[open]);
   useEffect(()=>{ document.body.style.overflow=open?"hidden":""; return ()=>{document.body.style.overflow="";}; },[open]);
   const nav:[string,string][]=[["All perfumes","/"],["Bundles","/?tab=bundles"],["Collection: Men's","/?collection=mens"],["Collection: Women's","/?collection=womens"],["Collection: Unisex","/?collection=unisex"],["Contact Us","/contact"],["My Orders & Tracking","/track"],["Wishlist","/wishlist"]];
   return <>
@@ -71,6 +77,9 @@ export function Header() {
               <span>{label}</span>{label==="Bundles"&&<span className="rounded-full bg-[#5C4470] px-3 py-1 text-xs font-bold text-white">Save up to 650 EGP</span>}
             </Link>))}
         </nav>
+        {isAdmin && <a href={adminUrl()} className="flex min-h-[64px] items-center justify-between border-t border-sand/60 bg-charcoal px-6 font-semibold text-ivory">
+          <span>Admin</span><span className="rounded-full bg-ivory/15 px-3 py-1 text-xs font-bold">Staff only</span>
+        </a>}
         <Link href="/account" onClick={()=>setOpen(false)} className="flex min-h-[64px] items-center border-t border-sand/60 px-6 font-semibold">Account</Link>
       </aside>
     </div>}

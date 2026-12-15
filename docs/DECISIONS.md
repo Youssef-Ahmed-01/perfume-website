@@ -107,8 +107,10 @@
 ## Accounts, tracking, and security
 
 - Admin access must not appear to, or be reachable by, customers from the
-  public shop. No Admin link in the shop. (The prototype used five taps on
-  the logo; the real build uses protected Admin routes.)
+  public shop. Guests/customers see no Admin link; a staff-only Admin link
+  in the sidebar/account page appears only when signed in as staff/superuser
+  (Youssef's choice, 15 December 2026). Django Admin still requires its own
+  sign-in. (The prototype used five taps on the logo.)
 - Order tracking requires both the order code and the checkout phone
   number, never the phone number alone, because anyone entering another
   person's number could otherwise see their order and address.

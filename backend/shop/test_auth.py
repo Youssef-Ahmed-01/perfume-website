@@ -91,6 +91,31 @@ class AuthApiTests(TestCase):
         self.assertEqual(client.post("/api/auth/logout/").status_code, 200)
         self.assertEqual(client.get("/api/auth/me/").status_code, 401)
 
+    def test_me_staff_flags_customer_false_staff_true(self):
+        self.register()
+        login = self.client.post("/api/auth/login/", {
+            "email": "customer@example.com", "password": PASSWORD}, format="json")
+        self.assertFalse(login.data["user"]["is_staff"])
+        self.assertFalse(login.data["user"]["is_superuser"])
+        me = self.auth_client(login.data["token"]).get("/api/auth/me/")
+        self.assertFalse(me.data["is_staff"])
+        self.assertFalse(me.data["is_superuser"])
+
+        staff = User.objects.create_user(
+            username="owner-name", email="owner@example.com",
+            password=PASSWORD, is_staff=True, is_superuser=True)
+        # Sign in by email even though username is not the email.
+        staff_login = self.client.post("/api/auth/login/", {
+            "email": "Owner@Example.com", "password": PASSWORD}, format="json")
+        self.assertEqual(staff_login.status_code, 200, staff_login.data)
+        self.assertTrue(staff_login.data["user"]["is_staff"])
+        self.assertTrue(staff_login.data["user"]["is_superuser"])
+        staff_me = self.auth_client(staff_login.data["token"]).get("/api/auth/me/")
+        self.assertTrue(staff_me.data["is_staff"])
+        self.assertTrue(staff_me.data["is_superuser"])
+        # Flags describe only the caller; no other users are listed.
+        self.assertNotIn("users", staff_me.data)
+
     def test_me_requires_auth(self):
         self.assertEqual(self.client.get("/api/auth/me/").status_code, 401)
         bad = self.auth_client("not-a-real-token")

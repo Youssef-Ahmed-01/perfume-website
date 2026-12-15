@@ -7,7 +7,20 @@ export type Offer = { id:number; name:string; offer_type:string; buy_quantity:nu
 export type Settings = { delivery_fee:string; free_delivery_threshold:string; delivery_estimate:string; contact_email:string; contact_phone:string; whatsapp:string; instagram:string; announcement:string; card_payment_enabled:boolean };
 export type Paged<T> = { count:number; next:string|null; previous:string|null; results:T[] };
 export type Quote = { items:{type:string;id:number;name:string;quantity:number;unit_price:string;line_total:string}[]; subtotal_before_offers:string; offer_discount:string; offer_breakdown:{offer:string;discount:string}[]; hints:{offer:string;add_more:number;message:string}[]; subtotal_after_offers:string; delivery_fee:string; free_delivery_threshold:string; amount_to_free_delivery:string; total:string; currency:string };
-export type AuthUser = { id:number; name:string; email:string; phone:string; role:string };
+export type AuthUser = { id:number; name:string; email:string; phone:string; role:string; is_staff?:boolean; is_superuser?:boolean };
+
+export const isAdminUser = (u: AuthUser | null | undefined) => Boolean(u && (u.is_staff || u.is_superuser));
+
+// Django Admin lives on the backend. Locally (laptop/phone LAN/Tailscale)
+// that is port 8000 on the same host; in production it is same-origin /admin/.
+export function adminUrl(): string {
+  if (typeof window === "undefined") return "/admin/";
+  const host = window.location.hostname;
+  const local = host === "localhost" || host === "127.0.0.1" ||
+    /^192\.168\./.test(host) || /^10\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host);
+  return local ? `http://${host}:8000/admin/` : "/admin/";
+}
 export type AuthResponse = { token:string; user:AuthUser };
 export type CustomerOrder = { code:string; status:string; payment_method:string; payment_status:string; total:string; delivery_fee:string; created_at:string; items:{name:string;quantity:number;line_total:string}[] };
 

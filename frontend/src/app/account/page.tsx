@@ -2,7 +2,7 @@
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import { btn, btnGhost, inputCls } from "@/components/ui";
-import { api, AuthResponse, AuthUser, CustomerOrder, egp, getAuthToken, Paged, setAuthToken, validEgyptianPhone } from "@/lib/api";
+import { adminUrl, api, AuthResponse, AuthUser, CustomerOrder, egp, getAuthToken, isAdminUser, Paged, setAuthToken, validEgyptianPhone } from "@/lib/api";
 
 type Mode = "signin" | "register" | "forgot" | "reset";
 
@@ -113,7 +113,8 @@ export default function AccountPage() {
         {notice && <p role="status" className="mt-4 rounded-2xl bg-stone/70 px-4 py-3 text-sm">{notice}</p>}
         {error && <p role="alert" className="mt-4 rounded-2xl bg-[#F6E3DE] px-4 py-3 text-sm font-semibold text-[#7A2E22]">{error}</p>}
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/" className={btn}>Continue shopping</Link>
+          {isAdminUser(user) && <a href={adminUrl()} className={btn}>Open Admin</a>}
+          <Link href="/" className={isAdminUser(user) ? btnGhost : btn}>Continue shopping</Link>
           <button onClick={logout} disabled={busy} className={btnGhost}>{busy ? "Signing out…" : "Sign out"}</button>
         </div>
       </div>
