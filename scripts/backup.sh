@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Back up the JACKAL database. Works for local and production compose.
+# Back up the ANPU database. Works for local and production compose.
 #   ./scripts/backup.sh                 # local docker-compose.yml
 #   COMPOSE_FILE=docker-compose.prod.yml ENV_FILE=.env.production ./scripts/backup.sh
 # Backups land in ./backups/ (git-ignored). Copy them OFF the server.
@@ -9,7 +9,7 @@ COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.yml}"
 ENV_FILE="${ENV_FILE:-.env}"
 mkdir -p backups
 stamp="$(date +%Y%m%d-%H%M%S)"
-out="backups/jackal-db-${stamp}.dump"
+out="backups/anpu-db-${stamp}.dump"
 docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" exec -T db \
   sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$out"
 # Fail loudly if the dump is empty or unreadable.

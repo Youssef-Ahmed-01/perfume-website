@@ -14,7 +14,7 @@ export const inputCls = "min-h-[52px] w-full rounded-2xl border border-sand bg-w
 export function BottleArt({name,familyKey,imageUrl,test,className="",priority=false}:{name:string;familyKey?:string;imageUrl?:string;test?:boolean;className?:string;priority?:boolean}) {
   const f=family(familyKey||"musk_clean");
   if (imageUrl) return <div className={`relative overflow-hidden ${className}`} style={{background:f.bg}}><Image src={imageUrl} alt={name} fill priority={priority} sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 400px" className="object-cover"/></div>;
-  const short=name.replace(/^Jackal\s+/,"").replace(/\s+Bundle$/,"");
+  const short=name.replace(/^Anpu\s+/,"").replace(/\s+Bundle$/,"");
   return (
     <div className={`relative flex items-end justify-center overflow-hidden ${className}`} style={{background:`radial-gradient(ellipse 90% 70% at 50% 30%, #fffaf0 0%, ${f.bg} 55%, ${f.deep}40 100%)`}} aria-label={`${name} bottle`} role="img">
       <div className="absolute left-1/2 top-[7%] h-[82%] w-[66%] -translate-x-1/2 rounded-t-full border border-white/60 shadow-[inset_0_0_40px_rgba(255,255,255,0.55)]" style={{background:`linear-gradient(180deg, ${f.bg} 0%, #ffffff55 70%, transparent 100%)`}}/>
@@ -24,7 +24,7 @@ export function BottleArt({name,familyKey,imageUrl,test,className="",priority=fa
         <div className="h-[7px] w-[34%] bg-[#c9a86a]"/>
         <div className="relative flex aspect-[3/3.9] w-full flex-col items-center justify-center overflow-hidden rounded-[9%] border border-charcoal/20 px-1.5 shadow-[0_22px_38px_rgba(37,39,34,0.28)]" style={{background:`linear-gradient(105deg, #fffdf6 0%, ${f.bg} 48%, #fff8ea 78%, ${f.deep}55 130%)`}}>
           <span className="pointer-events-none absolute inset-y-0 left-[14%] w-[16%] bg-white/50 blur-[6px]" aria-hidden/>
-          <span className="font-serif text-[clamp(14px,3.4vw,23px)] leading-none tracking-wide text-charcoal">JACKAL</span>
+          <span className="font-serif text-[clamp(19px,4.5vw,30px)] leading-none text-charcoal">ANPU</span>
           <span className="mt-1 text-[7px] font-bold uppercase tracking-[0.34em] text-earth">Fragrances</span>
           <span className="mx-auto my-2.5 h-px w-3/5 bg-sand/80"/>
           <span className="line-clamp-2 text-center text-[10px] font-bold uppercase tracking-[0.14em]" style={{color:f.text}}>{short}</span>

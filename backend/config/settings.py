@@ -36,7 +36,7 @@ if PRODUCTION:
     if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
         raise ImproperlyConfigured(
             "Set DJANGO_ALLOWED_HOSTS to your real domain(s) in production, "
-            "e.g. jackalperfumes.com,www.jackalperfumes.com (never *).")
+            "e.g. anpuperfumes.com,www.anpuperfumes.com (never *).")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -144,7 +144,7 @@ REST_FRAMEWORK = {
 # live set e.g.:
 #   EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
 #   EMAIL_HOST=... EMAIL_PORT=587 EMAIL_HOST_USER=... EMAIL_HOST_PASSWORD=...
-#   EMAIL_USE_TLS=1 DEFAULT_FROM_EMAIL=JACKAL <orders@your-domain>
+#   EMAIL_USE_TLS=1 DEFAULT_FROM_EMAIL=ANPU <orders@your-domain>
 EMAIL_BACKEND = os.environ.get(
     "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
@@ -153,7 +153,7 @@ EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", default=True)
 EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10"))
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "JACKAL <no-reply@localhost>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "ANPU <no-reply@localhost>")
 # Used to build password-reset links emailed to customers.
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
 
@@ -208,7 +208,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "jackal",
+        "LOCATION": "anpu",
     }
 }
 

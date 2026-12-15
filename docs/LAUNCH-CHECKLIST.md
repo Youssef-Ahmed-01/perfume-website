@@ -1,17 +1,22 @@
-# JACKAL — Launch Checklist
+# ANPU — Launch Checklist
 
 > Status: draft, 14 December 2026. Nothing here is launched yet.
-> Brand history: DEEP -> ANPU -> JACKAL (website renamed to JACKAL on 2026-12-15 at Youssef instruction).
-> JACKAL proper clearance (Egypt Class 3 trademark, Instagram/TikTok handles, domain) has NOT been done yet.
-> Nothing has been claimed or bought. Do not print labels or buy a domain until clearance is done.
+> Brand history: DEEP -> ANPU (DEEP already used in Egypt), briefly JACKAL
+> on 2026-12-15, back to ANPU on 2026-12-16 at Youssef instruction.
+> Preliminary public check found no ANPU perfume brand or Class 3 record in
+> Egypt, but official ITDA/attorney confirmation is still pending. ANPU
+> handle/domain (@anpuperfumes, anpuperfumes.com) not claimed or bought yet;
+> possible @anpu_egypt/@anpu_eg accounts still to check in the Instagram app.
+> Do not print labels or buy a domain until official clearance is done.
 > Checkboxes are empty on purpose: tick them only when really done and
 > checked, not when planned.
 
 ## Decisions Youssef must make
 
-- [ ] JACKAL clearance: Egypt Class 3 trademark check (official ITDA/attorney
-  confirmation), Instagram/TikTok handle check, and domain check/price.
-  The website already says JACKAL, but the name is not cleared, claimed,
+- [ ] ANPU clearance: official Egypt Class 3 trademark confirmation
+  (ITDA/attorney), check @anpu_egypt/@anpu_eg in Instagram, then claim
+  @anpuperfumes and decide on anpuperfumes.com with payment approval.
+  The website says ANPU, but the name is not officially cleared, claimed,
   or bought yet. Decide before printing labels or buying a domain.
 - [ ] Delivery method: self or local Alexandria courier, versus a
   nationwide courier such as Bosta or Mylerz.
@@ -98,7 +103,7 @@
 - [ ] Perfumes tab shows perfumes only; Bundles tab shows compact bundle
   cards (2 across on phone). Tabs scroll away naturally; only the slim
   header stays pinned.
-- [ ] Live search finds a perfume by JACKAL name and by inspired-by name in
+- [ ] Live search finds a perfume by ANPU name and by inspired-by name in
   under 10 seconds, with a clear button. Bundle search matches bundle
   contents.
 - [ ] Shop by mood buttons carry scent-family colours and fill when

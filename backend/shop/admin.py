@@ -1,6 +1,6 @@
-"""JACKAL Admin: plain-English, role-aware, hard to break.
+"""ANPU Admin: plain-English, role-aware, hard to break.
 
-- Dashboard home: shop/admin_site.py + templates/admin/jackal_index.html
+- Dashboard home: shop/admin_site.py + templates/admin/anpu_index.html
 - Order status changes always go through services.set_order_status /
   cancel_order, so cancelling restores stock exactly once even when
   edited inline in the order list or with bulk actions.
@@ -19,13 +19,13 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 
 from . import services
-from .admin_site import JackalAdminSite
+from .admin_site import AnpuAdminSite
 from .models import (Address, AuditLog, Bundle, BundleItem, Collection,
                      CustomerProfile, InventoryMovement, Offer, Order,
                      OrderItem, Product, ProductVariant, Review, SearchLog,
                      StoreSettings, WishlistItem)
 
-site = JackalAdminSite(name="admin")
+site = AnpuAdminSite(name="admin")
 User = get_user_model()
 
 
@@ -34,7 +34,7 @@ def _groups(user):
 
 
 def _is_manager_or_owner(user):
-    return user.is_superuser or "JACKAL Manager" in _groups(user)
+    return user.is_superuser or "ANPU Manager" in _groups(user)
 
 
 class TechnicalModelAdmin(admin.ModelAdmin):
@@ -51,14 +51,14 @@ class ProfileInline(admin.StackedInline):
     extra = 0
     max_num = 1
     fields = ["role", "phone"]
-    verbose_name = "JACKAL profile (role label + phone)"
-    verbose_name_plural = "JACKAL profile (role label + phone)"
+    verbose_name = "ANPU profile (role label + phone)"
+    verbose_name_plural = "ANPU profile (role label + phone)"
 
 
 @admin.register(User, site=site)
-class JackalUserAdmin(UserAdmin):
+class AnpuUserAdmin(UserAdmin):
     """People who can sign in. Employees: tick Staff, do NOT tick
-    Superuser, add ONE JACKAL group. Superuser is Youssef (owner) only.
+    Superuser, add ONE ANPU group. Superuser is Youssef (owner) only.
     See docs/EMPLOYEES-AND-ADMINS.md."""
 
     list_display = ["username", "email", "first_name", "is_staff",
@@ -76,7 +76,7 @@ class JackalUserAdmin(UserAdmin):
             "fields": ["is_active", "is_staff", "is_superuser", "groups",
                        "user_permissions"],
             "description": "Employee = Active + Staff ticked, Superuser NOT "
-                           "ticked, and ONE JACKAL group (Manager / Order / "
+                           "ticked, and ONE ANPU group (Manager / Order / "
                            "Inventory / Content). Superuser is the owner "
                            "(Youssef) only — it can do and see everything. "
                            "Leave individual permissions empty; the group "
@@ -92,9 +92,9 @@ class JackalUserAdmin(UserAdmin):
 
 
 @admin.register(Group, site=site)
-class JackalGroupAdmin(GroupAdmin):
+class AnpuGroupAdmin(GroupAdmin):
     """Role groups. Normally you never edit these by hand — run
-    `python manage.py setup_roles` to reset them to the JACKAL defaults."""
+    `python manage.py setup_roles` to reset them to the ANPU defaults."""
 
 
 # ------------------------------------------------------------------ catalogue
@@ -134,7 +134,7 @@ class ProductAdmin(admin.ModelAdmin):
                                              "perfume without deleting it."}),
         ("Photos", {"fields": ["image_url", "image_notes_url", "image_box_url"],
                     "description": "Paste https photo links (bottle / notes / box). "
-                                   "Empty = JACKAL placeholder bottle art. Replace "
+                                   "Empty = ANPU placeholder bottle art. Replace "
                                    "test placeholders with real photos before launch."}),
     ]
 
@@ -151,13 +151,13 @@ class VariantAdmin(admin.ModelAdmin):
     def get_list_editable(self, request):
         # Inventory staff update stock counts, not prices.
         if _is_manager_or_owner(request.user) or \
-                "JACKAL Content Staff" in _groups(request.user):
+                "ANPU Content Staff" in _groups(request.user):
             return ["price", "stock", "active"]
         return ["stock"]
 
     def get_readonly_fields(self, request, obj=None):
         if _is_manager_or_owner(request.user) or \
-                "JACKAL Content Staff" in _groups(request.user):
+                "ANPU Content Staff" in _groups(request.user):
             return []
         return ["product", "sku", "size_ml", "price", "compare_at_price", "active"]
 
@@ -379,7 +379,7 @@ class OrderAdmin(admin.ModelAdmin):
     @admin.action(description="Export selected orders to CSV (Excel)")
     def export_csv(self, request, queryset):
         response = HttpResponse(content_type="text/csv")
-        response["Content-Disposition"] = 'attachment; filename="jackal-orders.csv"'
+        response["Content-Disposition"] = 'attachment; filename="anpu-orders.csv"'
         writer = csv.writer(response)
         writer.writerow(["Order code", "Date", "Status", "Payment status",
                          "Customer", "Phone", "Email", "Governorate", "City",

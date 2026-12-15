@@ -23,11 +23,11 @@ function Shop() {
   const [suggestions,setSuggestions]=useState<Product[]>([]);
   const [searchFocus,setSearchFocus]=useState(false);
   const [recent,setRecent]=useState<string[]>([]);
-  useEffect(()=>{ try{ const r=JSON.parse(localStorage.getItem("jackal_recent_searches")||"[]");
+  useEffect(()=>{ try{ const r=JSON.parse(localStorage.getItem("anpu_recent_searches")||"[]");
     if(Array.isArray(r)) setRecent(r.filter(x=>typeof x==="string").slice(0,5)); }catch{} },[]);
   const saveRecent=(term:string)=>{ const t=term.trim(); if(t.length<2) return;
     setRecent(prev=>{ const next=[t,...prev.filter(x=>x.toLowerCase()!==t.toLowerCase())].slice(0,5);
-      try{ localStorage.setItem("jackal_recent_searches",JSON.stringify(next)); }catch{} return next; }); };
+      try{ localStorage.setItem("anpu_recent_searches",JSON.stringify(next)); }catch{} return next; }); };
   // Predictive suggestions: photo + name + inspired-by + price while typing.
   useEffect(()=>{
     if(state.tab!=="perfumes"||state.search.trim().length<2){ setSuggestions([]); return; }

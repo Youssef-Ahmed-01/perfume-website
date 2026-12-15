@@ -1,4 +1,4 @@
-# JACKAL — API
+# ANPU — API
 
 > Status: draft, 14 December 2026. This document describes the backend
 > Application Programming Interface (API) as read from the repository copy
@@ -44,7 +44,7 @@ Anyone can read these. No login needed.
 
 Product list options, per the repository README:
 
-- `?search=` matches the JACKAL product name and the inspired-by perfume name.
+- `?search=` matches the ANPU product name and the inspired-by perfume name.
 - `?collection=mens|womens|unisex` filters by collection. A Unisex perfume
   appears in all three collections without database duplication.
 - `?scent_family=` filters by scent family (the Shop by mood colours).
@@ -121,7 +121,7 @@ paginated 12/page; `?page_size=` up to 100 is accepted.
 |---|---|---|
 | POST / PUT / PATCH / DELETE | `collections/`, `products/`, `bundles/`, `offers/` and their detail routes | Create, edit, and delete catalogue and offer records through the API. |
 
-For launch, day-to-day management is done in the JACKAL Admin dashboard,
+For launch, day-to-day management is done in the ANPU Admin dashboard,
 not through these endpoints. See `ADMIN-GUIDE.md` and
 `EMPLOYEES-AND-ADMINS.md`.
 

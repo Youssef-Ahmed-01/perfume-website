@@ -1,4 +1,4 @@
-"""JACKAL business logic: phone validation, offers engine, cart pricing,
+"""ANPU business logic: phone validation, offers engine, cart pricing,
 atomic order creation/cancellation, privacy-safe tracking.
 
 Locked rules:

@@ -7,7 +7,7 @@ from shop.admin import site as admin_site
 
 urlpatterns = [
     path("favicon.ico", RedirectView.as_view(
-        url="/static/shop/jackal-favicon-32.png", permanent=True)),
+        url="/static/shop/anpu-favicon-32.png", permanent=True)),
     path("admin/", admin_site.urls),
     path("api/", include("core.urls")),
     path("api/", include("shop.urls")),

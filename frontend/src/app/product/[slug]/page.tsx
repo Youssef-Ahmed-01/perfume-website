@@ -39,7 +39,7 @@ export default function ProductPage(){
     return d.toLocaleDateString("en-EG",{weekday:"short",day:"numeric",month:"short"});
   };
   const jsonLd={"@context":"https://schema.org","@type":"Product",name:p.name,
-    description:p.description||undefined,brand:{"@type":"Brand",name:"JACKAL"},
+    description:p.description||undefined,brand:{"@type":"Brand",name:"ANPU"},
     image:p.image_url||undefined,
     offers:v?{"@type":"Offer",priceCurrency:"EGP",price:Number(v.price),
       availability:v.stock>0?"https://schema.org/InStock":"https://schema.org/OutOfStock",

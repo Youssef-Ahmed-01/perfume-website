@@ -63,7 +63,7 @@ class Product(TimeStamped):
     gender = models.CharField(max_length=10, choices=Gender.choices, default=Gender.UNISEX)
     collections = models.ManyToManyField(Collection, blank=True, related_name="products")
     # Placeholder image URLs/paths only until real photos are supplied.
-    image_url = models.URLField(blank=True, help_text="Main bottle photo link (https://...). Leave empty to show the JACKAL placeholder bottle art.")
+    image_url = models.URLField(blank=True, help_text="Main bottle photo link (https://...). Leave empty to show the ANPU placeholder bottle art.")
     image_notes_url = models.URLField(blank=True)
     image_box_url = models.URLField(blank=True)
     active = models.BooleanField(default=True, help_text="Ticked = visible in the shop. Untick to hide without deleting.")
@@ -304,7 +304,7 @@ class Address(TimeStamped):
 
 
 def generate_order_code():
-    return "JACKAL-" + "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(6))
+    return "ANPU-" + "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(6))
 
 
 class Order(TimeStamped):

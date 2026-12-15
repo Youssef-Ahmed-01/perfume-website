@@ -1,13 +1,13 @@
-# JACKAL
+# ANPU
 
 Perfume e-commerce store for Egypt. English only, prices in EGP, mobile-first.
 Cash on Delivery from day one; card payment (Paymob) is coming soon and not
 connected yet — the server rejects card payment instead of faking it.
 
 
-## Brand: JACKAL (renamed 2026-12-15)
-The brand was renamed from DEEP to **JACKAL** on 15 December 2026 because DEEP
-is already used in Egypt. Always write **JACKAL**, never ANUBIS, in
+## Brand: ANPU (renamed 2026-12-15)
+The brand was renamed from DEEP to **ANPU** on 15 December 2026 because DEEP
+is already used in Egypt. Always write **ANPU**, never ANUBIS, in
 customer-facing copy. Logo files live in `frontend/public/brand/`
 (compact header logo, full footer logo, favicons). Internal names that still
 say "deep" (folder `~/deep-website`, database name/user, localStorage keys)

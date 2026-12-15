@@ -1,0 +1,170 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<style>
+  .anpu-wrap{max-width:1180px}
+  .anpu-date{color:#765C43;font-weight:600;margin:0 0 14px}
+  .anpu-alert{background:#F6E3DE;border:1px solid #D9A08F;border-radius:14px;
+    padding:14px 18px;margin:0 0 14px;font-size:15px;line-height:1.5}
+  .anpu-note{background:#E5DFD1;border:1px solid #B9A98B;border-radius:14px;
+    padding:14px 18px;margin:0 0 14px;font-size:15px;line-height:1.5}
+  .anpu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:14px;margin:0 0 18px}
+  .anpu-card{background:#fffdf6;border:1px solid #B9A98B;border-radius:18px;
+    padding:18px;box-shadow:0 4px 18px rgba(37,39,34,.06)}
+  .anpu-card h2{margin:0 0 6px;font-size:19px;color:#252722}
+  .anpu-big{font-size:34px;font-weight:800;line-height:1.1;color:#252722}
+  .anpu-sub{color:#5c5648;font-size:14px;line-height:1.5;margin:4px 0 10px}
+  .anpu-btn{display:inline-block;background:#252722;color:#F3EEDF !important;
+    border-radius:999px;padding:11px 18px;font-weight:700;font-size:15px;
+    text-decoration:none;margin:4px 6px 4px 0;min-height:24px}
+  .anpu-btn:hover{background:#765C43}
+  .anpu-btn.ghost{background:transparent;color:#252722 !important;
+    border:1.5px solid #765C43}
+  .anpu-btn.ghost:hover{background:#E5DFD1}
+  .anpu-list{margin:8px 0;padding:0;list-style:none;font-size:15px}
+  .anpu-list li{padding:7px 0;border-bottom:1px solid #E5DFD1;
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .anpu-pill{background:#8A3B2E;color:#fff;border-radius:999px;
+    padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+  .anpu-section{font-size:21px;margin:22px 0 10px;color:#252722}
+  details.anpu-advanced{margin-top:26px;background:#fffdf6;
+    border:1px dashed #B9A98B;border-radius:14px;padding:14px 18px}
+  details.anpu-advanced summary{cursor:pointer;font-weight:700;font-size:16px;
+    min-height:32px}
+  @media (max-width:640px){.anpu-big{font-size:28px}.anpu-card{padding:15px}}
+</style>
+<div class="anpu-wrap">
+  <p class="anpu-date">{{ anpu.today_label }}{% if anpu.is_owner %} · You are signed in as the owner{% endif %}</p>
+
+  {% if anpu.can_settings and anpu.contacts_missing %}
+  <div class="anpu-alert"><strong>Before launch:</strong> real WhatsApp / Instagram /
+    email are still missing in
+    <a href="{% url 'admin:shop_storesettings_changelist' %}">Store settings</a>.
+    The shop hides contact details until they are entered — nothing is invented.</div>
+  {% endif %}
+  {% if anpu.can_products and anpu.products_test %}
+  <div class="anpu-note"><strong>Test catalogue:</strong> {{ anpu.products_test }}
+    test perfume(s) are still in the shop. Replace them with real products, prices
+    and photos before launch.</div>
+  {% endif %}
+
+  <div class="anpu-grid">
+    {% if anpu.can_orders %}
+    <section class="anpu-card">
+      <h2>Orders</h2>
+      <div class="anpu-big">{{ anpu.orders_pending }}</div>
+      <p class="anpu-sub">waiting for confirmation ·
+        {{ anpu.orders_to_ship }} to ship ·
+        {{ anpu.orders_today }} order(s) today ·
+        {{ anpu.revenue_today }} EGP today</p>
+      <a class="anpu-btn" href="{% url 'admin:shop_order_changelist' %}?status__exact=pending">Confirm pending orders</a>
+      <a class="anpu-btn ghost" href="{% url 'admin:shop_order_changelist' %}">All orders</a>
+      {% if anpu.recent_orders %}
+      <ul class="anpu-list">
+        {% for order in anpu.recent_orders %}
+        <li><a href="{% url 'admin:shop_order_change' order.pk %}">{{ order.code }}</a>
+          <span>{{ order.get_status_display }} · {{ order.total }} EGP · {{ order.city }}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if anpu.can_stock %}
+    <section class="anpu-card">
+      <h2>Stock</h2>
+      <div class="anpu-big">{{ anpu.low_stock_count }}</div>
+      <p class="anpu-sub">perfume(s) low or sold out (3 or fewer left)</p>
+      <a class="anpu-btn" href="{% url 'admin:shop_productvariant_changelist' %}">Update stock &amp; prices</a>
+      {% if anpu.low_stock %}
+      <ul class="anpu-list">
+        {% for v in anpu.low_stock %}
+        <li><span>{{ v.product.name }} {{ v.size_ml }}ml</span>
+          <span class="anpu-pill">{{ v.stock }} left</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if anpu.can_products %}
+    <section class="anpu-card">
+      <h2>Perfumes &amp; bundles</h2>
+      <div class="anpu-big">{{ anpu.products_active }}</div>
+      <p class="anpu-sub">perfumes live in the shop ·
+        {{ anpu.bundles_active }} bundle(s)</p>
+      <a class="anpu-btn" href="{% url 'admin:shop_product_add' %}">Add a perfume</a>
+      <a class="anpu-btn ghost" href="{% url 'admin:shop_product_changelist' %}">All perfumes</a>
+      <a class="anpu-btn ghost" href="{% url 'admin:shop_bundle_changelist' %}">Bundles</a>
+      <a class="anpu-btn ghost" href="{% url 'admin:shop_collection_changelist' %}">Collections</a>
+    </section>
+    {% endif %}
+
+    {% if anpu.can_offers %}
+    <section class="anpu-card">
+      <h2>Offers</h2>
+      <div class="anpu-big">{{ anpu.offers_active }}</div>
+      <p class="anpu-sub">offer(s) live now. Offers apply automatically —
+        there are no coupon codes. New offers start switched off.</p>
+      {% for label, url in anpu.offer_presets %}
+      <a class="anpu-btn ghost" href="{{ url }}">{{ label }}</a>
+      {% endfor %}
+      <br><a class="anpu-btn" href="{% url 'admin:shop_offer_changelist' %}">All offers</a>
+    </section>
+    {% endif %}
+
+    {% if anpu.can_customers or anpu.can_reviews %}
+    <section class="anpu-card">
+      <h2>Customers &amp; reviews</h2>
+      {% if anpu.can_customers %}
+      <div class="anpu-big">{{ anpu.customers_count }}</div>
+      <p class="anpu-sub">customer account(s)</p>
+      <a class="anpu-btn ghost" href="{% url 'admin:shop_customerprofile_changelist' %}">Customers</a>
+      {% endif %}
+      {% if anpu.can_reviews %}
+      <p class="anpu-sub" style="margin-top:12px"><strong>{{ anpu.reviews_waiting }}</strong>
+        review(s) waiting for approval. Only approved reviews from delivered
+        orders show in the shop.</p>
+      <a class="anpu-btn" href="{% url 'admin:shop_review_changelist' %}?approved__exact=0">Approve reviews</a>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if anpu.can_settings %}
+    <section class="anpu-card">
+      <h2>Store settings</h2>
+      <p class="anpu-sub">Delivery {{ anpu.store_settings.delivery_fee }} EGP ·
+        free over {{ anpu.store_settings.free_delivery_threshold }} EGP after offers
+        (not final until the courier price is confirmed).<br>
+        Cash on Delivery is live. Card payment is coming soon (Paymob not connected).</p>
+      <a class="anpu-btn" href="{% url 'admin:shop_storesettings_changelist' %}">Delivery, contact &amp; announcement</a>
+    </section>
+    {% endif %}
+
+    {% if anpu.is_owner %}
+    <section class="anpu-card">
+      <h2>Team (employees &amp; admins)</h2>
+      <p class="anpu-sub">Add employees with their own login and one role:
+        Manager, Order, Inventory or Content. Never share the owner login.</p>
+      <a class="anpu-btn" href="{% url 'admin:auth_user_add' %}">Add an employee</a>
+      <a class="anpu-btn ghost" href="{% url 'admin:auth_user_changelist' %}">All users</a>
+      <a class="anpu-btn ghost" href="{% url 'admin:auth_group_changelist' %}">Role groups</a>
+    </section>
+    {% endif %}
+  </div>
+
+  <details class="anpu-advanced">
+    <summary>Advanced (technical — you rarely need this)</summary>
+    <p class="anpu-sub">Stock history, audit log, saved addresses and wishlists.
+      {% if not anpu.is_owner %}Some of these are owner-only.{% endif %}</p>
+    {% if anpu.is_owner %}
+    <a class="anpu-btn ghost" href="{% url 'admin:shop_inventorymovement_changelist' %}">Stock history</a>
+    <a class="anpu-btn ghost" href="{% url 'admin:shop_address_changelist' %}">Saved addresses</a>
+    <a class="anpu-btn ghost" href="{% url 'admin:shop_wishlistitem_changelist' %}">Wishlists</a>
+    {% endif %}
+    {% if anpu.can_audit %}
+    <a class="anpu-btn ghost" href="{% url 'admin:shop_auditlog_changelist' %}">Audit log</a>
+    {% endif %}
+  </details>
+</div>
+{% endblock %}

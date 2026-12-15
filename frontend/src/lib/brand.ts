@@ -1,13 +1,14 @@
 /** Single place for brand identity.
- *  Brand renamed DEEP -> ANPU -> JACKAL on 2026-12-15 (DEEP already used
- *  in Egypt; people did not understand ANPU). Spelling is JACKAL. */
+ *  Brand history: DEEP -> ANPU (DEEP already used in Egypt), briefly
+ *  JACKAL on 2026-12-15, back to ANPU on 2026-12-16 at Youssef instruction.
+ *  Always write ANPU, never ANUBIS (ANUBIS has Egypt Class 3 registrations). */
 export const BRAND = {
-  name: "JACKAL",
-  displayName: "Jackal",
+  name: "ANPU",
+  displayName: "Anpu",
   tagline: "Fragrances",
-  logoSrc: "/brand/jackal-header-compact-dark-transparent.png",
-  footerLogoSrc: "/brand/jackal-header-light-transparent.png",
-  logoAlt: "JACKAL Fragrances",
-  title: "JACKAL \u2014 Fragrances",
-  description: "JACKAL fragrances for Egypt. Perfumes and bundles, prices in EGP, Cash on Delivery.",
+  logoSrc: "/brand/anpu-header-compact-dark-transparent.png",
+  footerLogoSrc: "/brand/anpu-header-light-transparent.png",
+  logoAlt: "ANPU Fragrances",
+  title: "ANPU \u2014 Fragrances",
+  description: "ANPU fragrances for Egypt. Perfumes and bundles, prices in EGP, Cash on Delivery.",
 };
