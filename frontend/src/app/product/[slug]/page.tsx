@@ -23,7 +23,7 @@ export default function ProductPage(){
       const rel=await api<Paged<Product>>(`/api/products/?scent_family=${prod.scent_family}`).catch(()=>null);
       if(rel) setRelated(rel.results.filter(x=>x.id!==prod.id).slice(0,4));
     }).catch(e=>setError(e.message));
-    api<Paged<Offer>>("/api/offers/").then(d=>setOffers(d.results)).catch(()=>{});
+    api<Paged<Offer>>("/api/offers/?page_size=100").then(d=>setOffers(d.results)).catch(()=>{});
     api<Settings>("/api/settings/").then(setSettings).catch(()=>{});
   },[slug]);
   if(error) return <div className="py-16 text-center"><p className="font-serif text-3xl">Perfume not found</p><p className="mt-2 text-charcoal/65">{error}</p><Link href="/" className={`${btn} mt-6`}>Back to shop</Link></div>;
@@ -32,7 +32,12 @@ export default function ProductPage(){
   const offer=offerForProduct(p,offers);
   const views=[{label:"Bottle",url:p.image_url},{label:"Notes",url:p.image_notes_url},{label:"Box",url:p.image_box_url}];
   const add=(open=false)=>{ if(!v) return; addToCart({type:"variant",id:v.id,name:p.name,unit_price:v.price,slug:p.slug,scent_family:p.scent_family},qty); if(open) setCartOpen(true); };
-  const deliveryDate=(days:number)=>new Date(Date.now()+days*864e5).toLocaleDateString("en-EG",{weekday:"short",day:"numeric",month:"short"});
+  // Business days in Egypt skip Friday/Saturday.
+  const deliveryDate=(businessDays:number)=>{
+    const d=new Date(); let added=0;
+    while(added<businessDays){ d.setDate(d.getDate()+1); if(d.getDay()!==5&&d.getDay()!==6) added++; }
+    return d.toLocaleDateString("en-EG",{weekday:"short",day:"numeric",month:"short"});
+  };
   return <div className="pb-24 pt-4 lg:pb-10">
     <button onClick={()=>router.back()} className="inline-flex min-h-[44px] items-center font-semibold underline-offset-4 hover:underline">← Back to shop</button>
     <div className="mt-2 grid gap-8 lg:grid-cols-2 lg:gap-14">

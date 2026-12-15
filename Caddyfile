@@ -1,0 +1,37 @@
+# ANPU reverse proxy. Caddy gets/renews the HTTPS certificate itself
+# once DOMAIN points at this server (DNS A record). See DEPLOYMENT.md.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Django: API + Admin (Admin static files via WhiteNoise)
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+	handle /admin/* {
+		reverse_proxy backend:8000
+	}
+	handle /static/* {
+		reverse_proxy backend:8000
+	}
+	# Uploaded/product media files
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+	# Next.js shop
+	handle {
+		reverse_proxy frontend:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

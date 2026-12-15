@@ -16,3 +16,7 @@ db.sqlite3
 # misc
 .DS_Store
 *.log
+
+# database backups / production env (never commit)
+backups/
+.env.production

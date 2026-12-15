@@ -24,7 +24,7 @@ export default function AccountPage() {
   const loadAccount = useCallback(async () => {
     const me = await api<AuthUser>("/api/auth/me/");
     setUser(me);
-    const data = await api<Paged<CustomerOrder> | CustomerOrder[]>("/api/my-orders/");
+    const data = await api<Paged<CustomerOrder> | CustomerOrder[]>("/api/my-orders/?page_size=100");
     setOrders(Array.isArray(data) ? data : data.results);
   }, []);
 

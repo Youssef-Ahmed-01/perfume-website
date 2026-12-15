@@ -13,7 +13,7 @@ export default function ContactPage(){
       {s!.whatsapp&&<a href={`https://wa.me/${s!.whatsapp.replace(/\D/g,"")}`} className="flex min-h-[64px] items-center justify-between rounded-3xl border border-stone bg-white/55 px-5 font-semibold">WhatsApp <span>{s!.whatsapp}</span></a>}
       {s!.contact_phone&&<a href={`tel:${s!.contact_phone}`} className="flex min-h-[64px] items-center justify-between rounded-3xl border border-stone bg-white/55 px-5 font-semibold">Phone <span>{s!.contact_phone}</span></a>}
       {s!.contact_email&&<a href={`mailto:${s!.contact_email}`} className="flex min-h-[64px] items-center justify-between rounded-3xl border border-stone bg-white/55 px-5 font-semibold">Email <span>{s!.contact_email}</span></a>}
-      {s!.instagram&&<p className="flex min-h-[64px] items-center justify-between rounded-3xl border border-stone bg-white/55 px-5 font-semibold">Instagram <span>{s!.instagram}</span></p>}
+      {s!.instagram&&<a href={s!.instagram.startsWith("http")?s!.instagram:`https://instagram.com/${s!.instagram.replace(/^@/,"")}`} className="flex min-h-[64px] items-center justify-between rounded-3xl border border-stone bg-white/55 px-5 font-semibold">Instagram <span>{s!.instagram}</span></a>}
     </div>:<div className="mt-6 rounded-[28px] border border-stone bg-white/50 p-7">
       <p className="font-serif text-2xl">Contact details are being set up</p>
       <p className="mt-2 leading-relaxed text-charcoal/70">Our WhatsApp, email and Instagram will appear here before launch — we would rather show nothing than a wrong number. In the meantime, you can track any order with your order code and phone number.</p>

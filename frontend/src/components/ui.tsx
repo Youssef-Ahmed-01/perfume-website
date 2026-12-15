@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -12,7 +13,7 @@ export const inputCls = "min-h-[52px] w-full rounded-2xl border border-sand bg-w
 
 export function BottleArt({name,familyKey,imageUrl,test,className=""}:{name:string;familyKey?:string;imageUrl?:string;test?:boolean;className?:string}) {
   const f=family(familyKey||"musk_clean");
-  if (imageUrl) return <div className={`relative overflow-hidden ${className}`} style={{background:f.bg}}><img src={imageUrl} alt={name} className="h-full w-full object-cover" loading="lazy"/></div>;
+  if (imageUrl) return <div className={`relative overflow-hidden ${className}`} style={{background:f.bg}}><Image src={imageUrl} alt={name} fill sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 400px" className="object-cover"/></div>;
   const short=name.replace(/^Anpu\s+/,"").replace(/\s+Bundle$/,"");
   return (
     <div className={`relative flex items-end justify-center overflow-hidden ${className}`} style={{background:`radial-gradient(ellipse 90% 70% at 50% 30%, #fffaf0 0%, ${f.bg} 55%, ${f.deep}40 100%)`}} aria-label={`${name} bottle`} role="img">
@@ -54,7 +55,7 @@ export function Header() {
       <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between px-3 sm:px-6">
         <button aria-label="Open menu" onClick={()=>setOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-full text-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-earth">☰</button>
         <Link href="/" aria-label={BRAND.logoAlt} className="rounded-lg px-1 py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-earth">
-          <img src={BRAND.logoSrc} alt={BRAND.logoAlt} className="h-10 w-auto object-contain sm:h-11"/>
+          <Image src={BRAND.logoSrc} alt={BRAND.logoAlt} width={180} height={48} priority className="h-10 w-auto object-contain sm:h-11"/>
         </Link>
         <div className="flex items-center">
           <Link href="/wishlist" aria-label={`Wishlist, ${wishlist.length} items`} className="relative flex h-11 w-11 items-center justify-center rounded-full text-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-earth">♡{wishlist.length>0&&<span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-earth px-1 text-[11px] font-bold text-white">{wishlist.length}</span>}</Link>
@@ -68,7 +69,7 @@ export function Header() {
       <aside className="absolute left-0 top-0 flex h-full w-full flex-col bg-ivory shadow-2xl sm:w-[400px]" aria-label="Menu">
         <div className="flex h-14 items-center justify-between border-b border-sand/50 px-3">
           <button aria-label="Close menu" onClick={()=>setOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full text-2xl">×</button>
-          <img src={BRAND.logoSrc} alt={BRAND.logoAlt} className="h-9 w-auto object-contain"/>
+          <Image src={BRAND.logoSrc} alt={BRAND.logoAlt} width={160} height={44} className="h-9 w-auto object-contain"/>
           <button aria-label="Open cart" onClick={()=>{setOpen(false);setCartOpen(true);}} className="flex h-11 w-11 items-center justify-center rounded-full text-xl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></button>
         </div>
         <nav className="flex-1 overflow-y-auto py-2">
@@ -92,7 +93,7 @@ export function Footer() {
   useEffect(()=>{ api<Settings>("/api/settings/").then(setS).catch(()=>{}); },[]);
   return <footer className="mt-16 bg-charcoal text-ivory">
     <div className="mx-auto grid w-full max-w-[1600px] gap-8 px-5 py-12 sm:grid-cols-3 sm:px-8">
-      <div><img src={BRAND.footerLogoSrc} alt={BRAND.logoAlt} className="h-20 w-auto object-contain"/>
+      <div><Image src={BRAND.footerLogoSrc} alt={BRAND.logoAlt} width={260} height={110} className="h-20 w-auto object-contain"/>
       <p className="mt-4 max-w-xs text-sm leading-relaxed text-ivory/70">Fragrance with presence, made for Egypt. Cash on Delivery, prices in EGP.</p></div>
       <nav className="flex flex-col gap-1 text-sm" aria-label="Footer">
         <Link className="py-2 hover:underline" href="/">All perfumes</Link>
@@ -104,7 +105,7 @@ export function Footer() {
       <div className="text-sm text-ivory/75">
         <p className="font-semibold text-ivory">Contact</p>
         {s && (s.whatsapp||s.contact_email||s.instagram) ? <div className="mt-3 space-y-2">
-          {s.whatsapp&&<p>WhatsApp: {s.whatsapp}</p>}{s.contact_email&&<p>{s.contact_email}</p>}{s.instagram&&<p>Instagram: {s.instagram}</p>}
+          {s.whatsapp&&<p>WhatsApp: <a className="underline underline-offset-4" href={`https://wa.me/${s.whatsapp.replace(/\D/g,"")}`}>{s.whatsapp}</a></p>}{s.contact_email&&<p><a className="underline underline-offset-4" href={`mailto:${s.contact_email}`}>{s.contact_email}</a></p>}{s.instagram&&<p>Instagram: {s.instagram}</p>}
         </div> : <p className="mt-3 leading-relaxed">Contact details are being set up and will appear here before launch.</p>}
         <p className="mt-4">Delivery {s?egp(s.delivery_fee):"—"} · Free over {s?egp(s.free_delivery_threshold):"—"}</p>
       </div>
@@ -121,7 +122,7 @@ export function ProductCard({p,offers,onQuick}:{p:Product;offers:Offer[];onQuick
   if(!v) return null;
   return <article className="flex flex-col overflow-hidden rounded-3xl border border-stone bg-white/55 shadow-[0_8px_30px_rgba(37,39,34,0.06)]">
     <div className="relative">
-      <Link href={`/product/${p.slug}`} aria-label={p.name}><BottleArt name={p.name} familyKey={p.scent_family} imageUrl={p.image_url} test={p.is_test} className="aspect-[4/4.15] w-full"/></Link>
+      <Link href={`/product/${p.slug}`}><BottleArt name={p.name} familyKey={p.scent_family} imageUrl={p.image_url} test={p.is_test} className="aspect-[4/4.15] w-full"/></Link>
       {offer&&<span className="absolute left-2 top-2 rounded-full bg-[#8A3B2E] px-2.5 py-1 text-[11px] font-bold text-white">{offerLabel(offer)}</span>}
       <button aria-label={`Quick view ${p.name}`} onClick={()=>onQuick(p)} className="absolute bottom-2 left-2 flex h-11 w-11 items-center justify-center rounded-full bg-ivory/95 text-lg shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-earth"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button aria-label={wished?`Remove ${p.name} from wishlist`:`Save ${p.name} to wishlist`} aria-pressed={wished}
@@ -129,7 +130,7 @@ export function ProductCard({p,offers,onQuick}:{p:Product;offers:Offer[];onQuick
         className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-ivory/95 text-xl shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-earth">{wished?"♥":"♡"}</button>
     </div>
     <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4">
-      <p className="whitespace-nowrap text-[10px] font-bold uppercase tracking-wide sm:text-[11px] sm:tracking-wider" style={{color:family(p.scent_family).text}}>{p.gender_label} · {p.scent_family_label.replace("Warm & Sweet","Warm").replace("Musk / Clean","Musk").replace("For the Night","Night").replace("Woody / Oud","Woody")} · {v.size_ml}ml</p>
+      <p className="text-[10px] font-bold uppercase leading-relaxed tracking-wide sm:text-[11px] sm:tracking-wider" style={{color:family(p.scent_family).text}}>{p.gender_label} · {p.scent_family_label.replace("Warm & Sweet","Warm").replace("Musk / Clean","Musk").replace("For the Night","Night").replace("Woody / Oud","Woody")} · {v.size_ml}ml</p>
       <Link href={`/product/${p.slug}`} className="mt-1 font-serif text-lg leading-snug hover:underline sm:text-xl">{p.name}</Link>
       <p className="mt-0.5 min-h-[20px] text-[13px] leading-snug text-charcoal/65">{p.inspired_by?`Inspired by ${p.inspired_by}`:""}</p>
       <div className="mt-auto pt-2">
@@ -146,13 +147,13 @@ export function BundleCard({b}:{b:Bundle}) {
   const {addToCart}=useStore();
   return <article className="flex flex-col overflow-hidden rounded-3xl border border-stone bg-white/55 shadow-[0_8px_30px_rgba(37,39,34,0.06)]">
     <div className="relative">
-      <Link href={`/bundle/${b.slug}`} aria-label={b.name}><BottleArt name={b.name} familyKey="night" imageUrl={b.image_url} test={b.is_test} className="aspect-[4/3.4] w-full"/></Link>
+      <Link href={`/bundle/${b.slug}`}><BottleArt name={b.name} familyKey="night" imageUrl={b.image_url} test={b.is_test} className="aspect-[4/3.4] w-full"/></Link>
       {Number(b.saving)>0&&<span className="absolute left-2 top-2 rounded-full bg-[#5C4470] px-2.5 py-1 text-[11px] font-bold text-white">Save {egp(b.saving)}</span>}
     </div>
     <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4">
       <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C4470]">Bundle · {b.items.length} perfumes</p>
       <Link href={`/bundle/${b.slug}`} className="mt-1 font-serif text-lg leading-snug hover:underline sm:text-xl">{b.name}</Link>
-      <p className="mt-0.5 line-clamp-1 text-[13px] text-charcoal/65">{b.items.map(i=>i.product_name).join(" · ")}</p>
+      <p className="mt-0.5 line-clamp-2 min-h-[36px] text-[13px] leading-snug text-charcoal/65">{b.items.map(i=>i.product_name).join(" · ")}</p>
       <div className="mt-auto pt-2">
         <p className="text-base font-bold">{egp(b.price)} <span className="ml-1 text-sm font-medium text-charcoal/50 line-through">{egp(b.components_total)}</span></p>
         {b.available_quantity===0&&<p className="mt-1 text-xs font-bold text-[#8A3B2E]">Sold out</p>}

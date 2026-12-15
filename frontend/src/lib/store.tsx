@@ -16,7 +16,16 @@ type Store = {
 const Ctx = createContext<Store|null>(null);
 export const useStore = () => { const s=useContext(Ctx); if(!s) throw new Error("store"); return s; };
 
-function load<T>(key:string, fallback:T):T { try{ const v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch{ return fallback; } }
+function load<T>(key:string, fallback:T):T {
+  try {
+    const v = localStorage.getItem(key);
+    if (!v) return fallback;
+    const parsed = JSON.parse(v);
+    // Corrupted/old saved data must never crash the shop.
+    if (Array.isArray(fallback) && !Array.isArray(parsed)) return fallback;
+    return parsed;
+  } catch { return fallback; }
+}
 
 export function StoreProvider({children}:{children:React.ReactNode}) {
   const [cart,setCart]=useState<CartLine[]>([]);
@@ -27,7 +36,12 @@ export function StoreProvider({children}:{children:React.ReactNode}) {
   const timer=useRef<any>(null);
   const ready=useRef(false);
 
-  useEffect(()=>{ setCart(load("deep_cart",[])); setWishlist(load("deep_wishlist",[])); setGuestOrders(load("deep_guest_orders",[])); ready.current=true; },[]);
+  useEffect(()=>{
+    setCart(load<CartLine[]>("deep_cart",[]).filter(x=>x&&typeof x.id==="number"&&typeof x.quantity==="number"&&x.quantity>=1));
+    setWishlist(load<WishItem[]>("deep_wishlist",[]).filter(x=>x&&typeof x.id==="number"));
+    setGuestOrders(load<GuestOrder[]>("deep_guest_orders",[]).filter(x=>x&&typeof x.code==="string"));
+    ready.current=true;
+  },[]);
   useEffect(()=>{ if(ready.current) localStorage.setItem("deep_cart",JSON.stringify(cart)); },[cart]);
   useEffect(()=>{ if(ready.current) localStorage.setItem("deep_wishlist",JSON.stringify(wishlist)); },[wishlist]);
   useEffect(()=>{ if(ready.current) localStorage.setItem("deep_guest_orders",JSON.stringify(guestOrders)); },[guestOrders]);
@@ -55,6 +69,6 @@ export function StoreProvider({children}:{children:React.ReactNode}) {
   const value=useMemo<Store>(()=>({cart,addToCart,setQty,removeLine,clearCart,cartCount:cart.reduce((a,x)=>a+x.quantity,0),cartOpen,setCartOpen,wishlist,toggleWish,isWished,toast,showToast,guestOrders,saveGuestOrder}),
     [cart,addToCart,setQty,removeLine,clearCart,cartOpen,wishlist,toggleWish,isWished,toast,showToast,guestOrders,saveGuestOrder]);
   return <Ctx.Provider value={value}>{children}
-    {toast && <div aria-live="polite" className="pointer-events-none fixed bottom-24 left-1/2 z-[90] -translate-x-1/2 whitespace-nowrap rounded-full bg-charcoal px-5 py-3 text-sm font-semibold text-ivory shadow-xl">{toast}</div>}
+    {toast && <div aria-live="polite" className="pointer-events-none fixed bottom-24 left-1/2 z-[90] -translate-x-1/2 max-w-[92vw] rounded-full bg-charcoal px-5 py-3 text-center text-sm font-semibold text-ivory shadow-xl">{toast}</div>}
   </Ctx.Provider>;
 }

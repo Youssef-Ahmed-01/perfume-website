@@ -25,18 +25,22 @@ export type AuthResponse = { token:string; user:AuthUser };
 export type CustomerOrder = { code:string; status:string; payment_method:string; payment_status:string; total:string; delivery_fee:string; created_at:string; items:{name:string;quantity:number;line_total:string}[] };
 
 export function apiBase(): string {
-  const env = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  // Production build sets NEXT_PUBLIC_API_URL="" (empty): API is
+  // same-origin behind the reverse proxy (/api/, /admin/).
+  const env = process.env.NEXT_PUBLIC_API_URL;
+  if (env === "") return "";
+  const base = env || "http://localhost:8000";
   if (typeof window !== "undefined") {
     try {
-      const u = new URL(env);
+      const u = new URL(base);
       // On a phone via LAN/Tailscale, "localhost" would mean the phone itself.
       if (u.hostname === "localhost" || u.hostname === "127.0.0.1") {
         u.hostname = window.location.hostname;
       }
       return u.toString().replace(/\/$/, "");
-    } catch { return env.replace(/\/$/, ""); }
+    } catch { return base.replace(/\/$/, ""); }
   }
-  return env.replace(/\/$/, "");
+  return base.replace(/\/$/, "");
 }
 
 // Customer auth token (DRF authtoken). Stored only in this browser;
@@ -71,7 +75,14 @@ export async function api<T>(path:string, init?:RequestInit):Promise<T> {
   const headers: Record<string,string> = { "Content-Type":"application/json", ...((init?.headers as Record<string,string>)||{}) };
   const token = typeof window !== "undefined" ? getAuthToken() : null;
   if (token && !headers.Authorization) headers.Authorization = `Token ${token}`;
-  const res = await fetch(`${apiBase()}${path}`, { ...init, headers, cache:"no-store" });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  let res: Response;
+  try {
+    res = await fetch(`${apiBase()}${path}`, { ...init, headers, cache:"no-store", signal: controller.signal });
+  } catch {
+    throw new Error("Could not reach the store. Check your connection and try again.");
+  } finally { clearTimeout(timer); }
   const data = await res.json().catch(()=>({}));
   if (!res.ok) throw new Error(errorMessage(data, res.status));
   return data as T;

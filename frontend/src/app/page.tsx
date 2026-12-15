@@ -28,7 +28,10 @@ function Shop() {
 
   // Initial state: URL params win (sidebar links), else restore saved place (Back).
   useEffect(()=>{
-    const tab=params.get("tab"), collection=params.get("collection");
+    const rawTab=params.get("tab");
+    const tab=rawTab==="bundles"||rawTab==="perfumes"?rawTab:null;
+    const rawCollection=params.get("collection");
+    const collection=["mens","womens","unisex"].includes(rawCollection||"")?rawCollection:(params.has("collection")?"":null);
     let saved:ShopState=DEFAULTS;
     try{ const raw=sessionStorage.getItem("deep_shop_state"); if(raw) saved={...DEFAULTS,...JSON.parse(raw)}; }catch{}
     const initial={...saved};
@@ -40,6 +43,23 @@ function Shop() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
 
+  // Sidebar links clicked while already on the shop change the URL but
+  // do not remount this page; follow them.
+  const paramKey=`${params.get("tab")||""}|${params.get("collection")||""}`;
+  const firstParams=useRef(true);
+  useEffect(()=>{
+    if(firstParams.current){ firstParams.current=false; return; }
+    const tab=params.get("tab"), collection=params.get("collection");
+    setState(s=>({
+      ...s,
+      tab: tab==="bundles"?"bundles":"perfumes",
+      collection: ["mens","womens","unisex"].includes(collection||"")?(collection as string):"",
+      page:1, scrollY:0,
+    }));
+    glideToGrid();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[paramKey]);
+
   useEffect(()=>{
     if(!restored.current) return;
     const onScroll=()=>{ try{ const raw=sessionStorage.getItem("deep_shop_state"); const s=raw?JSON.parse(raw):{}; sessionStorage.setItem("deep_shop_state",JSON.stringify({...s,...state,scrollY:window.scrollY})); }catch{} };
@@ -47,15 +67,23 @@ function Shop() {
     return ()=>clearInterval(t);
   },[state]);
 
-  useEffect(()=>{ api<Paged<Offer>>("/api/offers/").then(d=>setOffers(d.results)).catch(()=>{}); },[]);
-  useEffect(()=>{ api<Paged<Bundle>>("/api/bundles/").then(d=>setBundleTotal(d.count)).catch(()=>{}); },[]);
+  const [bestSaving,setBestSaving]=useState(0);
+  useEffect(()=>{ api<Paged<Offer>>("/api/offers/?page_size=100").then(d=>setOffers(d.results)).catch(()=>{}); },[]);
+  useEffect(()=>{ api<Paged<Bundle>>("/api/bundles/?page_size=100").then(d=>{
+    setBundleTotal(d.count);
+    // Real saving from real bundles, never a hardcoded number.
+    setBestSaving(d.results.reduce((m,b)=>Math.max(m,Number(b.saving)||0),0));
+  }).catch(()=>{}); },[]);
 
+  const fetchSeq=useRef(0);
   const fetchData=useCallback(async()=>{
+    const seq=++fetchSeq.current;
     setLoading(true); setError("");
     try{
       if(state.tab==="bundles"){
-        const q=new URLSearchParams(); if(state.search) q.set("search",state.search);
+        const q=new URLSearchParams({page_size:"100"}); if(state.search) q.set("search",state.search);
         const d=await api<Paged<Bundle>>(`/api/bundles/?${q}`);
+        if(seq!==fetchSeq.current) return;
         setBundles(d.results); setBundleTotal(d.count);
       } else {
         const q=new URLSearchParams({page:String(state.page)});
@@ -64,17 +92,22 @@ function Shop() {
         if(state.mood) q.set("scent_family",state.mood);
         if(state.sort) q.set("ordering",state.sort);
         const d=await api<Paged<Product>>(`/api/products/?${q}`);
+        if(seq!==fetchSeq.current) return;
         setProducts(d.results); setTotal(d.count);
       }
-    }catch(e:any){ setError(e.message||"Could not load the shop. Is the backend running?"); }
-    finally{ setLoading(false); }
+    }catch(e:any){
+      if(seq!==fetchSeq.current) return;
+      // Stale saved page number (catalogue shrank): back to page 1.
+      if(state.page>1 && /invalid page/i.test(e.message||"")){ update({page:1}); return; }
+      setError(e.message||"Could not load the shop. Is the backend running?");
+    }
+    finally{ if(seq===fetchSeq.current) setLoading(false); }
   },[state.tab,state.search,state.collection,state.mood,state.sort,state.page]);
 
   useEffect(()=>{ if(!restored.current) return; const t=setTimeout(fetchData,state.search?300:0); return ()=>clearTimeout(t); },[fetchData,state.search]);
 
   const glideToGrid=()=>setTimeout(()=>gridRef.current?.scrollIntoView({behavior:"smooth",block:"start"}),60);
   const pages=Math.max(1,Math.ceil(total/12));
-  const bestSaving=useMemo(()=>650,[]);
   const hasFilters=Boolean(state.search||state.mood||state.collection);
   const clearFilters=()=>{update({search:"",mood:"",collection:"",page:1});glideToGrid();};
 
@@ -150,7 +183,7 @@ function Shop() {
 
         <Link href="/?tab=bundles" onClick={()=>update({tab:"bundles",page:1})}
           className="mt-6 flex min-h-[64px] items-center justify-between gap-3 rounded-3xl bg-[#5C4470] px-5 py-4 text-white shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-earth">
-          <span><strong className="font-serif text-lg">Discovery bundles</strong><span className="block text-sm text-white/85">Save up to {egp(bestSaving)} vs buying separately</span></span>
+          <span><strong className="font-serif text-lg">Discovery bundles</strong><span className="block text-sm text-white/85">{bestSaving>0?`Save up to ${egp(bestSaving)} vs buying separately`:"Sets that cost less than buying separately"}</span></span>
           <span className="shrink-0 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#5C4470]">Explore bundles</span>
         </Link>
       </>}
@@ -173,11 +206,13 @@ function Shop() {
         <h2 className="mt-1 font-serif text-3xl">{quick.name}</h2>
         {quick.inspired_by&&<p className="mt-1 text-sm text-charcoal/65">Inspired by {quick.inspired_by}</p>}
         {quick.quote&&<p className="mt-3 font-serif italic text-earth">“{quick.quote}”</p>}
-        <p className="mt-3 text-xl font-bold">{egp(quick.variants[0]?.price||0)}</p>
+        {(()=>{const v=quick.variants.find(x=>x.active)||quick.variants[0]; return <>
+        <p className="mt-3 text-xl font-bold">{v?egp(v.price):""}</p>
+        {v&&v.stock===0&&<p className="mt-1 font-bold text-[#8A3B2E]">Sold out</p>}
         <div className="mt-5 flex gap-2">
-          <button className={`${btn} flex-1`} onClick={()=>{const v=quick.variants[0]; if(v) addToCart({type:"variant",id:v.id,name:quick.name,unit_price:v.price,slug:quick.slug,scent_family:quick.scent_family}); setQuick(null);}}>Add to cart</button>
+          <button disabled={!v||v.stock===0} className={`${btn} flex-1`} onClick={()=>{if(v) addToCart({type:"variant",id:v.id,name:quick.name,unit_price:v.price,slug:quick.slug,scent_family:quick.scent_family}); setQuick(null);}}>Add to cart</button>
           <Link href={`/product/${quick.slug}`} className={btnGhost}>Details</Link>
-        </div>
+        </div></>;})()}
       </div>
     </div>}
   </div>;
@@ -196,7 +231,7 @@ function ScentFinder({onPick}:{onPick:(mood:string)=>void}) {
     <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-earth">Still not sure where to start?</p>
     <h2 className="mt-2 text-center font-serif text-3xl">Find your scent in 3 questions</h2>
     {!result?<div className="mx-auto mt-6 max-w-xl text-center">
-      <p className="text-sm font-semibold text-charcoal/60">Question {step+1} of 3</p>
+      <p className="text-sm font-semibold text-charcoal/80">Question {step+1} of 3</p>
       <p className="mt-2 text-lg font-semibold">{questions[step].q}</p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         {questions[step].options.map(([label,mood])=>(
