@@ -24,6 +24,8 @@ class Collection(TimeStamped):
 
     class Meta:
         ordering = ["sort_order", "name"]
+        verbose_name = "Collection"
+        verbose_name_plural = "Collections (Men's / Women's / Unisex)"
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -61,15 +63,17 @@ class Product(TimeStamped):
     gender = models.CharField(max_length=10, choices=Gender.choices, default=Gender.UNISEX)
     collections = models.ManyToManyField(Collection, blank=True, related_name="products")
     # Placeholder image URLs/paths only until real photos are supplied.
-    image_url = models.URLField(blank=True)
+    image_url = models.URLField(blank=True, help_text="Main bottle photo link (https://...). Leave empty to show the ANPU placeholder bottle art.")
     image_notes_url = models.URLField(blank=True)
     image_box_url = models.URLField(blank=True)
-    active = models.BooleanField(default=True)
-    sort_order = models.PositiveIntegerField(default=0, help_text="Shop order (featured).")
+    active = models.BooleanField(default=True, help_text="Ticked = visible in the shop. Untick to hide without deleting.")
+    sort_order = models.PositiveIntegerField(default=0, help_text="Shop order (featured). Lower number shows first.")
     is_test = models.BooleanField(default=False, help_text="Test catalogue item; replace before launch.")
 
     class Meta:
         ordering = ["sort_order", "name"]
+        verbose_name = "Perfume"
+        verbose_name_plural = "Perfumes"
         indexes = [models.Index(fields=["active", "gender"]), models.Index(fields=["scent_family"])]
 
     def save(self, *args, **kwargs):
@@ -96,13 +100,15 @@ class ProductVariant(TimeStamped):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
     sku = models.CharField(max_length=64, unique=True)
     size_ml = models.PositiveIntegerField(default=50)
-    price = models.DecimalField(max_digits=10, decimal_places=2)  # EGP
-    compare_at_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    stock = models.IntegerField(default=0)
+    price = models.DecimalField(max_digits=10, decimal_places=2, help_text="Price in EGP for this size.")  # EGP
+    compare_at_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Optional old price shown crossed out. Must be higher than the price.")
+    stock = models.IntegerField(default=0, help_text="How many bottles you have. Orders reduce this automatically.")
     active = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["product__name", "size_ml"]
+        verbose_name = "Perfume size, price & stock"
+        verbose_name_plural = "Perfume sizes, prices & stock"
         constraints = [
             models.CheckConstraint(condition=models.Q(stock__gte=0), name="variant_stock_non_negative"),
             models.CheckConstraint(condition=models.Q(price__gte=0), name="variant_price_non_negative"),
@@ -112,6 +118,9 @@ class ProductVariant(TimeStamped):
     def clean(self):
         if self.stock < 0:
             raise ValidationError("Stock cannot be negative.")
+        if self.compare_at_price is not None and self.price is not None \
+                and self.compare_at_price <= self.price:
+            raise ValidationError("Compare-at (old) price must be higher than the price, or left empty.")
 
     def __str__(self):
         return f"{self.product.name} {self.size_ml}ml ({self.sku})"
@@ -121,17 +130,26 @@ class Bundle(TimeStamped):
     name = models.CharField(max_length=160)
     slug = models.SlugField(max_length=180, unique=True, blank=True)
     description = models.TextField(blank=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2)  # EGP, custom bundle price
+    price = models.DecimalField(max_digits=10, decimal_places=2, help_text="Bundle price in EGP (usually less than buying the perfumes separately).")  # EGP
     image_url = models.URLField(blank=True)
     active = models.BooleanField(default=True)
     is_test = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["name"]
+        verbose_name = "Bundle"
+        verbose_name_plural = "Bundles"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(price__gte=0), name="bundle_price_non_negative"),
+        ]
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            base = slugify(self.name) or "bundle"
+            slug, n = base, 2
+            while Bundle.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base}-{n}"; n += 1
+            self.slug = slug
         super().save(*args, **kwargs)
 
     @property
@@ -165,7 +183,12 @@ class BundleItem(models.Model):
     quantity = models.PositiveIntegerField(default=1)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["bundle", "variant"], name="unique_bundle_variant")]
+        verbose_name = "Perfume in bundle"
+        verbose_name_plural = "Perfumes in bundle"
+        constraints = [
+            models.UniqueConstraint(fields=["bundle", "variant"], name="unique_bundle_variant"),
+            models.CheckConstraint(condition=models.Q(quantity__gte=1), name="bundle_item_quantity_at_least_1"),
+        ]
 
     def __str__(self):
         return f"{self.quantity} x {self.variant} in {self.bundle}"
@@ -190,19 +213,28 @@ class Offer(TimeStamped):
     scope = models.CharField(max_length=30, choices=Scope.choices, default=Scope.ALL)
     products = models.ManyToManyField(Product, blank=True, related_name="offers",
                                       help_text="Selected perfumes for only/except scope.")
-    active = models.BooleanField(default=False)
+    active = models.BooleanField(default=False, help_text="Ticked = offer is live in the shop right now (inside its dates). Test with it unticked first.")
     starts_at = models.DateTimeField(null=True, blank=True)
     ends_at = models.DateTimeField(null=True, blank=True)
     priority = models.PositiveIntegerField(default=100, help_text="Lower runs first.")
 
     class Meta:
         ordering = ["priority", "id"]
+        verbose_name = "Offer"
+        verbose_name_plural = "Offers (automatic discounts, no coupon codes)"
 
     def clean(self):
         if self.percent < 0 or self.percent > 100:
             raise ValidationError("Percent must be between 0 and 100.")
         if self.offer_type == self.OfferType.BUY_X_GET_Y and (self.buy_quantity < 1 or self.get_quantity < 1):
             raise ValidationError("Buy/Get quantities must be at least 1.")
+        if self.offer_type in (self.OfferType.PERCENT_AT_QTY, self.OfferType.FLAT_PERCENT) \
+                and self.percent <= 0:
+            raise ValidationError("Enter a percent above 0 for a percent offer (e.g. 30 for 30% off).")
+        if self.offer_type == self.OfferType.PERCENT_AT_QTY and self.buy_quantity < 1:
+            raise ValidationError("Buy quantity must be at least 1.")
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            raise ValidationError("End date must be after the start date.")
 
     def applies_to_product(self, product_id):
         if self.scope == self.Scope.ALL:
@@ -224,6 +256,10 @@ class CustomerProfile(TimeStamped):
         ORDER_STAFF = "order_staff", "Order Staff"
         INVENTORY_STAFF = "inventory_staff", "Inventory Staff"
         CONTENT_STAFF = "content_staff", "Content Staff"
+
+    class Meta:
+        verbose_name = "Customer / employee profile"
+        verbose_name_plural = "Customers & employee profiles"
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
     phone = models.CharField(max_length=20, blank=True)
@@ -258,6 +294,10 @@ class Address(TimeStamped):
     address_line = models.CharField(max_length=255)
     phone = models.CharField(max_length=20, blank=True)
     is_default = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "Saved address"
+        verbose_name_plural = "Saved addresses"
 
     def __str__(self):
         return f"{self.city}, {self.governorate}"
@@ -315,6 +355,8 @@ class Order(TimeStamped):
 
     class Meta:
         ordering = ["-created_at"]
+        verbose_name = "Order"
+        verbose_name_plural = "Orders"
 
     @property
     def subtotal_after_offers(self):
@@ -337,6 +379,10 @@ class OrderItem(models.Model):
     line_total = models.DecimalField(max_digits=12, decimal_places=2)
     bundle_contents_snapshot = models.JSONField(default=list, blank=True)
 
+    class Meta:
+        verbose_name = "Order item"
+        verbose_name_plural = "Order items"
+
     def __str__(self):
         return f"{self.quantity} x {self.product_name}"
 
@@ -357,6 +403,8 @@ class InventoryMovement(TimeStamped):
 
     class Meta:
         ordering = ["-created_at"]
+        verbose_name = "Stock history entry"
+        verbose_name_plural = "Stock history (advanced)"
 
     def __str__(self):
         return f"{self.variant.sku}: {self.change:+d} ({self.reason})"
@@ -372,7 +420,12 @@ class Review(TimeStamped):
     approved = models.BooleanField(default=False, help_text="Moderation: only approved reviews show publicly.")
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["customer", "order_item"], name="unique_review_per_item")]
+        verbose_name = "Review"
+        verbose_name_plural = "Reviews (approve before they show)"
+        constraints = [
+            models.UniqueConstraint(fields=["customer", "order_item"], name="unique_review_per_item"),
+            models.CheckConstraint(condition=models.Q(rating__gte=1, rating__lte=5), name="review_rating_1_to_5"),
+        ]
         ordering = ["-created_at"]
 
     def clean(self):
@@ -390,21 +443,38 @@ class WishlistItem(TimeStamped):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="wishlisted_by")
 
     class Meta:
+        verbose_name = "Wishlist item"
+        verbose_name_plural = "Wishlist items (advanced)"
+        ordering = ["-created_at"]
         constraints = [models.UniqueConstraint(fields=["customer", "product"], name="unique_wishlist_item")]
 
 
 class StoreSettings(TimeStamped):
     """Singleton (pk=1), edited in Admin. Delivery figures are configurable,
     not final until Youssef confirms them."""
-    delivery_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("70"))
-    free_delivery_threshold = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("2000"))
+    delivery_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("70"), help_text="Delivery fee in EGP. NOTE: 70 EGP is not final yet — confirm the courier price before launch.")
+    free_delivery_threshold = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("2000"), help_text="Free delivery when the order total AFTER offers reaches this amount (EGP).")
     delivery_estimate = models.CharField(max_length=80, default="2-5 business days")
     contact_email = models.EmailField(blank=True)
     contact_phone = models.CharField(max_length=30, blank=True)
     whatsapp = models.CharField(max_length=30, blank=True)
     instagram = models.CharField(max_length=120, blank=True)
-    announcement = models.CharField(max_length=255, blank=True)
+    announcement = models.CharField(max_length=255, blank=True, help_text="Optional one-line message at the very top of the shop. Leave empty for none.")
     card_payment_enabled = models.BooleanField(default=False, help_text="Paymob not connected yet; keep off.")
+
+    class Meta:
+        verbose_name = "Store settings"
+        verbose_name_plural = "Store settings (delivery, contact, announcement)"
+
+    def clean(self):
+        if self.delivery_fee < 0:
+            raise ValidationError("Delivery fee cannot be negative.")
+        if self.free_delivery_threshold < 0:
+            raise ValidationError("Free-delivery threshold cannot be negative.")
+        if self.card_payment_enabled:
+            raise ValidationError(
+                "Card payment (Paymob) is not connected yet, so this must stay off. "
+                "Turning it on here would not make card payment work.")
 
     def save(self, *args, **kwargs):
         self.pk = 1
@@ -428,6 +498,8 @@ class AuditLog(TimeStamped):
 
     class Meta:
         ordering = ["-created_at"]
+        verbose_name = "Audit log entry"
+        verbose_name_plural = "Audit log (advanced, owner only)"
 
     def __str__(self):
         return f"{self.action} {self.object_repr}"

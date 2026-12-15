@@ -57,7 +57,8 @@ def user_payload(user):
         "name": user.first_name or user.get_username(),
         "email": user.email,
         "phone": profile.phone if profile else "",
-        "role": profile.role if profile else CustomerProfile.Role.CUSTOMER,
+        "role": (CustomerProfile.Role.OWNER if user.is_superuser else
+                 profile.role if profile else CustomerProfile.Role.CUSTOMER),
         # Only ever returned to this signed-in user (register/login/me),
         # so the shop can show an Admin link to staff and nobody else.
         "is_staff": bool(user.is_staff),

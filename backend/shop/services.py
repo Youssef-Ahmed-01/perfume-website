@@ -12,13 +12,24 @@ import re
 from collections import defaultdict
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db import transaction
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from .models import (AuditLog, Bundle, InventoryMovement, Offer, Order,
                      OrderItem, ProductVariant, StoreSettings)
 
 CENT = Decimal("0.01")
+
+# The 27 Egyptian governorates offered at checkout (frontend GOVERNORATES).
+GOVERNORATES = {
+    "Cairo", "Giza", "Alexandria", "Dakahlia", "Red Sea", "Beheira", "Fayoum",
+    "Gharbia", "Ismailia", "Menofia", "Minya", "Qalyubia", "New Valley",
+    "Suez", "Aswan", "Assiut", "Beni Suef", "Port Said", "Damietta",
+    "Sharkia", "South Sinai", "Kafr El Sheikh", "Matrouh", "Luxor", "Qena",
+    "North Sinai", "Sohag",
+}
 
 
 def money(value):
@@ -146,16 +157,26 @@ def apply_offers(units, offers):
 def resolve_cart(items):
     """Validate cart items and return (lines, units, required_stock).
     items: [{type: 'variant'|'bundle', id, quantity}]"""
-    if not items:
+    if not isinstance(items, list) or not items:
         raise ShopError("Your cart is empty.")
+    if len(items) > 50:
+        raise ShopError("Too many different items in one cart.")
     lines = []
     units = []
     required = defaultdict(int)  # variant_id -> total qty incl. bundle components
 
     for item in items:
-        qty = int(item.get("quantity") or 0)
+        if not isinstance(item, dict):
+            raise ShopError("A cart item is not valid. Please refresh your cart.")
+        raw_qty = item.get("quantity")
+        if isinstance(raw_qty, bool) or not isinstance(raw_qty, int):
+            raise ShopError("Quantity must be a whole number between 1 and 99.")
+        qty = raw_qty
         if qty < 1 or qty > 99:
             raise ShopError("Quantity must be between 1 and 99.")
+        raw_id = item.get("id")
+        if isinstance(raw_id, bool) or not isinstance(raw_id, int) or raw_id < 1:
+            raise ShopError("A perfume in your cart is no longer available.")
         kind = item.get("type")
         if kind == "variant":
             variant = (ProductVariant.objects.select_related("product")
@@ -243,12 +264,57 @@ def quote_to_dict(quote):
 
 
 # ---------------------------------------------------------------- orders
+
+def _create_order_row(data, customer, phone, email, quote, idempotency_key):
+    """Insert the Order row, retrying on order-code collision. A lost
+    idempotency race returns the winning order instead of a 500."""
+    for attempt in range(5):
+        try:
+            with transaction.atomic():
+                return Order.objects.create(
+                    customer=customer if (customer and customer.is_authenticated) else None,
+                    status=Order.Status.PENDING,
+                    payment_method=Order.PaymentMethod.COD,
+                    payment_status=Order.PaymentStatus.PENDING_COLLECTION,
+                    customer_name=str(data["customer_name"]).strip(),
+                    phone=phone,
+                    email=email,
+                    governorate=str(data["governorate"]).strip(),
+                    city=str(data["city"]).strip(),
+                    address_line=str(data["address_line"]).strip(),
+                    delivery_instructions=str(data.get("delivery_instructions") or "").strip(),
+                    subtotal_before_offers=quote["subtotal_before_offers"],
+                    offer_discount=quote["offer_discount"],
+                    offer_snapshot=quote["offer_breakdown"],
+                    delivery_fee=quote["delivery_fee"],
+                    total=quote["total"],
+                    idempotency_key=idempotency_key,
+                ), True
+        except IntegrityError:
+            if idempotency_key:
+                existing = Order.objects.filter(
+                    idempotency_key=idempotency_key).first()
+                if existing:
+                    return existing, False
+            if attempt == 4:
+                raise ShopError("Could not place your order. Please try again.",
+                                status=409)
+    raise ShopError("Could not place your order. Please try again.", status=409)
+
+
 @transaction.atomic
 def create_order(data, customer=None):
-    idempotency_key = (data.get("idempotency_key") or "").strip() or None
+    if not isinstance(data, dict):
+        raise ShopError("Checkout details are not valid.")
+    idempotency_key = str(data.get("idempotency_key") or "").strip()[:120] or None
     if idempotency_key:
         existing = Order.objects.filter(idempotency_key=idempotency_key).first()
         if existing:
+            # A retry of the same checkout returns the same order. A
+            # different phone with the same key gets nothing back.
+            if normalize_egyptian_phone(data.get("phone")) != existing.phone:
+                raise ShopError("This checkout was already submitted. "
+                                "Please check My Orders & Tracking.", status=409)
             return existing, False
 
     payment_method = data.get("payment_method") or Order.PaymentMethod.COD
@@ -259,10 +325,23 @@ def create_order(data, customer=None):
         raise ShopError("Unknown payment method.")
 
     phone = require_phone(data.get("phone"))
+    limits = {"customer_name": 160, "governorate": 80, "city": 120,
+              "address_line": 255, "delivery_instructions": 2000, "email": 254}
+    for field, limit in limits.items():
+        if len(str(data.get(field) or "")) > limit:
+            raise ShopError(f"Your {field.replace('_', ' ')} is too long.")
     for field, label in [("customer_name", "name"), ("governorate", "governorate"),
                          ("city", "city/area"), ("address_line", "address")]:
         if not str(data.get(field) or "").strip():
             raise ShopError(f"Please enter your {label}.")
+    if str(data["governorate"]).strip() not in GOVERNORATES:
+        raise ShopError("Please choose your governorate from the list.")
+    email = str(data.get("email") or "").strip()
+    if email:
+        try:
+            validate_email(email)
+        except DjangoValidationError:
+            raise ShopError("Enter a valid email, or leave it empty.")
 
     items = data.get("items") or []
     lines, units, required = resolve_cart(items)
@@ -275,25 +354,9 @@ def create_order(data, customer=None):
     settings_obj = StoreSettings.load()
     quote = quote_cart(items, settings_obj=settings_obj)
 
-    order = Order.objects.create(
-        customer=customer if (customer and customer.is_authenticated) else None,
-        status=Order.Status.PENDING,
-        payment_method=Order.PaymentMethod.COD,
-        payment_status=Order.PaymentStatus.PENDING_COLLECTION,
-        customer_name=str(data["customer_name"]).strip(),
-        phone=phone,
-        email=str(data.get("email") or "").strip(),
-        governorate=str(data["governorate"]).strip(),
-        city=str(data["city"]).strip(),
-        address_line=str(data["address_line"]).strip(),
-        delivery_instructions=str(data.get("delivery_instructions") or "").strip(),
-        subtotal_before_offers=quote["subtotal_before_offers"],
-        offer_discount=quote["offer_discount"],
-        offer_snapshot=quote["offer_breakdown"],
-        delivery_fee=quote["delivery_fee"],
-        total=quote["total"],
-        idempotency_key=idempotency_key,
-    )
+    order, row_created = _create_order_row(data, customer, phone, email, quote, idempotency_key)
+    if not row_created:
+        return order, False
 
     for line in lines:
         if line["variant"]:
@@ -336,6 +399,9 @@ def cancel_order(order, actor=None):
         raise ShopError("This order is already cancelled.", status=409)
     if order.status == Order.Status.SHIPPED:
         raise ShopError("A shipped order cannot be cancelled; request a return instead.", status=409)
+    if order.status == Order.Status.RETURN_REQUESTED:
+        raise ShopError("This order has a return requested; mark it Returned when "
+                        "the perfume is back, so stock is restored then.", status=409)
 
     if not order.stock_restored:
         for movement in order.movements.filter(reason=InventoryMovement.Reason.ORDER):
@@ -390,3 +456,57 @@ def recover_order_code(name, email, phone_raw):
         raise ShopError("We could not find an order with those details.", status=404)
     return [{"code": o.code, "status": o.status, "city": o.city,
              "governorate": o.governorate} for o in orders]
+
+
+# ---------------------------------------------------------------- transitions
+# Allowed order-status moves in Admin. Cancelling always goes through
+# cancel_order() so stock is restored exactly once; editing the status
+# field directly can no longer skip the stock restore.
+ALLOWED_TRANSITIONS = {
+    Order.Status.PENDING: {Order.Status.CONFIRMED, Order.Status.PROCESSING,
+                           Order.Status.CANCELLED},
+    Order.Status.CONFIRMED: {Order.Status.PROCESSING, Order.Status.SHIPPED,
+                             Order.Status.CANCELLED},
+    Order.Status.PROCESSING: {Order.Status.SHIPPED, Order.Status.CANCELLED},
+    Order.Status.SHIPPED: {Order.Status.DELIVERED, Order.Status.RETURN_REQUESTED},
+    Order.Status.DELIVERED: {Order.Status.RETURN_REQUESTED},
+    Order.Status.RETURN_REQUESTED: {Order.Status.RETURNED},
+    Order.Status.CANCELLED: set(),
+    Order.Status.RETURNED: set(),
+}
+
+
+@transaction.atomic
+def set_order_status(order, new_status, actor=None):
+    """Move an order to a new status with stock/payment side effects."""
+    order = Order.objects.select_for_update().get(pk=order.pk)
+    if new_status == order.status:
+        return order
+    if new_status == Order.Status.CANCELLED:
+        return cancel_order(order, actor=actor)
+    allowed = ALLOWED_TRANSITIONS.get(order.status, set())
+    if new_status not in allowed:
+        raise ShopError(
+            f"An order that is {order.get_status_display()} cannot become "
+            f"{Order.Status(new_status).label}.", status=409)
+    order.status = new_status
+    fields = ["status", "updated_at"]
+    if new_status == Order.Status.DELIVERED \
+            and order.payment_method == Order.PaymentMethod.COD:
+        order.payment_status = Order.PaymentStatus.PAID
+        fields.append("payment_status")
+    if new_status == Order.Status.RETURNED and not order.stock_restored:
+        for movement in order.movements.filter(reason=InventoryMovement.Reason.ORDER):
+            variant = ProductVariant.objects.select_for_update().get(
+                pk=movement.variant_id)
+            variant.stock += abs(movement.change)
+            variant.save(update_fields=["stock", "updated_at"])
+            InventoryMovement.objects.create(
+                variant=variant, change=abs(movement.change),
+                reason=InventoryMovement.Reason.RETURN, order=order)
+        order.stock_restored = True
+        fields.append("stock_restored")
+    order.save(update_fields=fields)
+    AuditLog.objects.create(actor=actor, action=f"order.{new_status}",
+                            object_repr=order.code)
+    return order

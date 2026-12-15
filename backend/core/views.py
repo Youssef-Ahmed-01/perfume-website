@@ -11,4 +11,5 @@ def health(request):
             cursor.execute("SELECT 1")
     except Exception:
         db_ok = False
-    return Response({"status": "ok" if db_ok else "degraded", "database": db_ok, "service": "anpu-backend"})
+    return Response({"status": "ok" if db_ok else "degraded", "database": db_ok,
+                     "service": "anpu-backend"}, status=200 if db_ok else 503)

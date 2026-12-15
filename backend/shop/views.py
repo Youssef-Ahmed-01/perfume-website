@@ -1,7 +1,7 @@
 from django.db.models import Q
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
-from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from . import services
@@ -18,10 +18,35 @@ def shop_error_response(exc):
 
 
 class ReadPublicWriteAdmin(viewsets.ModelViewSet):
+    """Public read; writes need the matching Django model permission, so
+    employee groups (Manager/Content/...) are enforced on the API too,
+    not just in Admin. A staff login alone is not enough to write."""
+
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
             return [AllowAny()]
-        return [IsAdminUser()]
+        return [ModelWritePermission()]
+
+
+class ModelWritePermission:
+    """add/change/delete permission for the viewset's model."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated or not user.is_staff:
+            return False
+        if user.is_superuser:
+            return True
+        model = view.get_queryset().model
+        action = {"create": "add", "update": "change",
+                  "partial_update": "change", "destroy": "delete"}.get(view.action)
+        if action is None:
+            return False
+        return user.has_perm(
+            f"{model._meta.app_label}.{action}_{model._meta.model_name}")
+
+    def has_object_permission(self, request, view, obj):
+        return self.has_permission(request, view)
 
 
 class CollectionViewSet(ReadPublicWriteAdmin):
@@ -79,7 +104,9 @@ class OfferViewSet(ReadPublicWriteAdmin):
     serializer_class = OfferSerializer
 
     def get_queryset(self):
-        if self.action in ("list", "retrieve") and not self.request.user.is_staff:
+        if self.action in ("list", "retrieve") and not (
+                self.request.user.is_superuser
+                or self.request.user.has_perm("shop.view_offer")):
             return Offer.objects.filter(pk__in=[o.pk for o in services.active_offers()])
         return Offer.objects.all().prefetch_related("products")
 
@@ -166,6 +193,17 @@ class WishlistViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return WishlistItem.objects.filter(customer=self.request.user).select_related("product")
 
+    def create(self, request, *args, **kwargs):
+        # Adding the same perfume twice is a no-op, not a 500.
+        product_id = request.data.get("product")
+        if isinstance(product_id, int):
+            existing = WishlistItem.objects.filter(
+                customer=request.user, product_id=product_id).first()
+            if existing:
+                return Response(WishlistSerializer(existing).data,
+                                status=status.HTTP_200_OK)
+        return super().create(request, *args, **kwargs)
+
     def perform_create(self, serializer):
         serializer.save(customer=self.request.user)
 
@@ -180,7 +218,16 @@ class ReviewViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = Review.objects.select_related("product", "customer")
-        if not self.request.user.is_staff:
+        user = self.request.user
+        can_moderate = user.is_authenticated and (
+            user.is_superuser or user.has_perm("shop.change_review"))
+        if self.action in ("update", "partial_update"):
+            # Only moderators edit reviews; editing your own approved
+            # review would bypass moderation.
+            qs = qs if can_moderate else qs.none()
+        elif self.action == "destroy":
+            qs = qs if can_moderate else qs.filter(customer=user)
+        elif not (user.is_authenticated and user.is_staff):
             qs = qs.filter(approved=True)
         product = self.request.query_params.get("product")
         if product:
