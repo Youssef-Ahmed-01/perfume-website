@@ -10,7 +10,7 @@ type Store = {
   setQty:(type:string,id:number,qty:number)=>void; removeLine:(type:string,id:number)=>void; clearCart:()=>void;
   cartCount:number; cartOpen:boolean; setCartOpen:(v:boolean)=>void;
   wishlist:WishItem[]; toggleWish:(w:WishItem)=>boolean; isWished:(id:number)=>boolean;
-  toast:string; showToast:(m:string)=>void;
+  toast:string; showToast:(m:string)=>void; undoRemove:()=>void; canUndo:boolean;
   guestOrders:GuestOrder[]; saveGuestOrder:(o:GuestOrder)=>void;
 };
 const Ctx = createContext<Store|null>(null);
@@ -33,6 +33,7 @@ export function StoreProvider({children}:{children:React.ReactNode}) {
   const [guestOrders,setGuestOrders]=useState<GuestOrder[]>([]);
   const [cartOpen,setCartOpen]=useState(false);
   const [toast,setToast]=useState("");
+  const [lastRemoved,setLastRemoved]=useState<{line:CartLine;index:number}|null>(null);
   const timer=useRef<any>(null);
   const ready=useRef(false);
 
@@ -56,7 +57,19 @@ export function StoreProvider({children}:{children:React.ReactNode}) {
   const setQty=useCallback((type:string,id:number,qty:number)=>{
     setCart(prev=> qty<1 ? prev.filter(x=>!(x.type===type&&x.id===id)) : prev.map(x=>x.type===type&&x.id===id?{...x,quantity:Math.min(99,qty)}:x));
   },[]);
-  const removeLine=useCallback((type:string,id:number)=>setCart(prev=>prev.filter(x=>!(x.type===type&&x.id===id))),[]);
+  const removeLine=useCallback((type:string,id:number)=>{
+    setCart(prev=>{ const i=prev.findIndex(x=>x.type===type&&x.id===id);
+      if(i>=0){ setLastRemoved({line:prev[i],index:i});
+        setToast(`Removed ${prev[i].name}`); clearTimeout(timer.current);
+        timer.current=setTimeout(()=>{setToast("");setLastRemoved(null);},6000); }
+      return prev.filter(x=>!(x.type===type&&x.id===id)); });
+  },[]);
+  const undoRemove=useCallback(()=>{
+    setLastRemoved(lr=>{ if(lr) setCart(prev=>{ const next=[...prev];
+      next.splice(Math.min(lr.index,next.length),0,lr.line); return next; });
+      return null; });
+    setToast(""); clearTimeout(timer.current);
+  },[]);
   const clearCart=useCallback(()=>setCart([]),[]);
   const toggleWish=useCallback((w:WishItem)=>{
     let added=false;
@@ -66,9 +79,12 @@ export function StoreProvider({children}:{children:React.ReactNode}) {
   const isWished=useCallback((id:number)=>wishlist.some(x=>x.id===id),[wishlist]);
   const saveGuestOrder=useCallback((o:GuestOrder)=>setGuestOrders(prev=>[o,...prev.filter(x=>x.code!==o.code)].slice(0,20)),[]);
 
-  const value=useMemo<Store>(()=>({cart,addToCart,setQty,removeLine,clearCart,cartCount:cart.reduce((a,x)=>a+x.quantity,0),cartOpen,setCartOpen,wishlist,toggleWish,isWished,toast,showToast,guestOrders,saveGuestOrder}),
-    [cart,addToCart,setQty,removeLine,clearCart,cartOpen,wishlist,toggleWish,isWished,toast,showToast,guestOrders,saveGuestOrder]);
+  const value=useMemo<Store>(()=>({cart,addToCart,setQty,removeLine,clearCart,cartCount:cart.reduce((a,x)=>a+x.quantity,0),cartOpen,setCartOpen,wishlist,toggleWish,isWished,toast,showToast,undoRemove,canUndo:Boolean(lastRemoved),guestOrders,saveGuestOrder}),
+    [cart,addToCart,setQty,removeLine,clearCart,cartOpen,wishlist,toggleWish,isWished,toast,showToast,undoRemove,lastRemoved,guestOrders,saveGuestOrder]);
   return <Ctx.Provider value={value}>{children}
-    {toast && <div aria-live="polite" className="pointer-events-none fixed bottom-24 left-1/2 z-[90] -translate-x-1/2 max-w-[92vw] rounded-full bg-charcoal px-5 py-3 text-center text-sm font-semibold text-ivory shadow-xl">{toast}</div>}
+    {toast && <div aria-live="polite" className="fixed bottom-24 left-1/2 z-[90] flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-full bg-charcoal px-5 py-3 text-center text-sm font-semibold text-ivory shadow-xl">
+      <span>{toast}</span>
+      {lastRemoved && <button onClick={undoRemove} className="min-h-[36px] shrink-0 rounded-full bg-ivory px-4 font-bold text-charcoal focus:outline-none focus-visible:ring-2 focus-visible:ring-sand">Undo</button>}
+    </div>}
   </Ctx.Provider>;
 }

@@ -1,6 +1,6 @@
-# ANPU Admin Guide — running your store without code
+# JACKAL Admin Guide — running your store without code
 
-This is the complete manual for the ANPU Admin dashboard. Everything here
+This is the complete manual for the JACKAL Admin dashboard. Everything here
 is done in the browser. You never need to edit code to run the store.
 
 - **Shop (customers):** http://localhost:3000 on the laptop
@@ -105,7 +105,7 @@ you can **edit directly in the list** (then press Save at the bottom).
 
 Dashboard → **Add a perfume**, then fill in:
 
-- **Name** — what customers see, e.g. `Anpu Rose`. The slug (web address)
+- **Name** — what customers see, e.g. `Jackal Rose`. The slug (web address)
   fills itself in; leave it.
 - **Inspired by** — the perfume it is inspired by. Customers can search
   by this name in the shop, so spell it the way they would type it.
@@ -125,12 +125,12 @@ Dashboard → **Add a perfume**, then fill in:
 - **Is test** — ticked for test catalogue items. Untick only for real
   products. The dashboard warning counts these.
 - **Photos** — paste `https://` photo links: bottle, notes, box.
-  Empty shows the ANPU placeholder bottle art. Real photos must be one
+  Empty shows the JACKAL placeholder bottle art. Real photos must be one
   consistent template (same cap, label size, background) before launch.
 
 At the bottom, **Size, price & stock** (the "variant"):
 
-- **SKU** — your stock code, unique, e.g. `ANPU-ROSE-50`.
+- **SKU** — your stock code, unique, e.g. `JACKAL-ROSE-50`.
 - **Size ml** — launch is **50ml only**. One row per perfume.
 - **Price** — EGP. **Compare-at price** — optional old price shown
   crossed out; it must be higher than the price.
@@ -282,7 +282,7 @@ Rules Admin enforces for you:
 
 ### Finding orders
 
-Search by order code (`ANPU-XXXXXX`), customer name, phone or email.
+Search by order code (`JACKAL-XXXXXX`), customer name, phone or email.
 Filter by status/payment/governorate, or use the date links.
 Click an order to see items, address, delivery instructions and to add
 **internal notes** (customers never see these).

@@ -1,16 +1,16 @@
-# ANPU — Shopify UX / Performance Analysis: what to copy, what to skip
+# JACKAL — Shopify UX / Performance Analysis: what to copy, what to skip
 
 Draft created 2026-12-15 for Youssef. Sources accessed 2026-12-15 (listed at end).
-ANPU = Egypt perfume store, English, EGP, Cash on Delivery (COD) first, Paymob card
+JACKAL = Egypt perfume store, English, EGP, Cash on Delivery (COD) first, Paymob card
 payment "coming soon" (never faked), custom Next.js + Django + PostgreSQL,
 cream/charcoal, colour by scent family, mood filters, scent finder, automatic
 offers with no coupon codes, bundles in their own tab.
 
-**How to read this:** Shopify claims are cited. ANPU "today" is taken from
+**How to read this:** Shopify claims are cited. JACKAL "today" is taken from
 `shopify-level-ux-checklist-rebuild.md` (2026-12-14), `platform-cost-comparison-egypt.md`
 (2026-12-14) and MEMORY.md rules — **not** from a live audit of the laptop repo
 (this task did not touch the laptop/repo). Where the checklist says MUST/SHOULD
-and memory does not confirm it shipped, I mark ANPU as "planned / verify", not done.
+and memory does not confirm it shipped, I mark JACKAL as "planned / verify", not done.
 Effort figures are my estimates for one developer (Muse + Youssef testing),
 not quoted prices: S = under a day, M = 2–5 days, L = 1–2 weeks.
 
@@ -27,9 +27,9 @@ because five boring layers are already finished and tested on millions of stores
 4. **Cart drawer + one-page checkout** — never lose your place, never re-type.
 5. **Trust after the click** — confirmation, tracking link, account, emails that just arrive.
 
-ANPU can match layers 1–4 and most of 5 in custom code, cheaply, **before launch**,
+JACKAL can match layers 1–4 and most of 5 in custom code, cheaply, **before launch**,
 because the catalogue is small (test catalogue 20 perfumes + 3 bundles; 50ml only;
-12 per page). What ANPU cannot copy — and in Egypt mostly does not need to — is
+12 per page). What JACKAL cannot copy — and in Egypt mostly does not need to — is
 Shop Pay / Shopify Payments, the Shop app, and Shopify's zero-maintenance hosting.
 Shopify Payments is not available to Egypt-based stores, so an Egyptian Shopify
 store also checks out through Paymob/Kashier-type gateways and pays Shopify an
@@ -37,9 +37,9 @@ extra transaction fee on top (2% on Basic in the earlier cost comparison).
 That removes Shopify's single biggest checkout advantage in this market.
 
 So the goal is not "become Shopify". The goal is: **Shopify's discipline,
-ANPU's identity** — cream/charcoal, scent-family colours, mood buttons, scent
+JACKAL's identity** — cream/charcoal, scent-family colours, mood buttons, scent
 finder, bundles tab, automatic offers, COD-first. If it adds crowding, it does
-not ship (existing ANPU rule).
+not ship (existing JACKAL rule).
 
 ---
 
@@ -56,7 +56,7 @@ not ship (existing ANPU rule).
   add-to-cart on by default, enhanced search, swatch filters, back-in-stock
   alerts, stock counter, badges, image zoom/rollover and AI block generation
   in the editor. [Horizon sources below]
-- Lesson for ANPU: the merchant-editable block editor is the part we should
+- Lesson for JACKAL: the merchant-editable block editor is the part we should
   **not** copy (huge effort, low customer value at 20 products). The customer-
   facing patterns inside Horizon — sticky buy bar, quick add, slide-out cart,
   badges only when true, zoom — are exactly the patterns to copy.
@@ -86,7 +86,7 @@ Two honest caveats:
 - Shopify-linked analysis reported in 2026 coverage associates each extra
   100ms of LCP with about 3.5% lower conversion. That is a **correlation across
   stores**, reported second-hand; use it as direction ("speed matters"),
-  never as "ANPU will gain X% by saving Y ms".
+  never as "JACKAL will gain X% by saving Y ms".
 
 **Why Shopify stores are usually fast:** images are served from Shopify's CDN
 with automatic format negotiation (WebP to browsers that accept it), on-the-fly
@@ -101,7 +101,7 @@ mobile PageSpeed falling as detectable app count rose (53.2 at 1–2 apps to
 guidance is the same: remove non-essential apps, audit third-party code.
 [App-bloat sources below]
 
-ANPU advantage here is real: **zero apps by design**. A small Next.js store
+JACKAL advantage here is real: **zero apps by design**. A small Next.js store
 with `next/image` (automatic WebP/AVIF, responsive sizes, lazy-load, fixed
 dimensions to prevent CLS), `next/font` (self-hosted fonts), server components
 by default and almost no third-party scripts can beat a typical app-loaded
@@ -116,10 +116,10 @@ partial match, automatic synonyms, product boosts, faceted filters (standard:
 availability, category, price, type, tags, vendor; custom: options/metafields),
 related/complementary products, and search analytics including zero-result
 terms. Documented limits (max 25 filters, 100 values per filter, no filters
-above 5,000 products in a collection) are irrelevant at ANPU's size.
+above 5,000 products in a collection) are irrelevant at JACKAL's size.
 [Search sources below]
 
-ANPU adaptation: our search must match **ANPU name + inspired-by name**
+JACKAL adaptation: our search must match **JACKAL name + inspired-by name**
 (and bundle contents) — that is more valuable for perfume than generic
 synonyms. Add typo tolerance and recent searches; log zero-result searches
 in Admin so Youssef sees what customers wanted and did not find.
@@ -133,7 +133,7 @@ picker, sticky add-to-cart (Horizon default; Dawn needs code/app), stock
 counter / back-in-stock, related products, reviews via app.
 [Horizon/sticky sources below]
 
-ANPU already has stronger identity here: scent-family colour, mood buttons,
+JACKAL already has stronger identity here: scent-family colour, mood buttons,
 quick-view eye bottom-left, wishlist heart bottom-right, inspired-by line.
 Keep those; add Shopify's discipline: one Add button on one line, price +
 offer visible without opening the page, delivery/COD line **before** the long
@@ -144,7 +144,7 @@ family/gender (never "first 4 in catalogue").
 
 Slide-out cart that keeps the shopper on the page, quantity steppers,
 free-shipping progress in many themes/apps, one-tap checkout button.
-ANPU checklist already specifies the better Egypt version: free-delivery
+JACKAL checklist already specifies the better Egypt version: free-delivery
 progress **calculated after offers**, per-line offer savings, "add 1 more to
 unlock Buy 2 Get 1" hint, remove-with-undo, guest cart persists in browser,
 merge on login. That is equal or better than stock Shopify for our offers —
@@ -171,7 +171,7 @@ providers, plus COD; Shopify adds its third-party transaction fee
 gateway-paid orders, none on COD. [Egypt payment sources below]
 
 Conclusion: in Egypt, Shopify checkout = good one-page form + Paymob.
-ANPU checkout = our one-page form + Paymob (when connected) + COD first-class.
+JACKAL checkout = our one-page form + Paymob (when connected) + COD first-class.
 **The gap is closable.** What we must copy is the form discipline: fewest
 fields, inline errors at the field, Egyptian phone validation (+20 accepted),
 governorate starts unchosen, live order summary, no duplicate order on
@@ -196,7 +196,7 @@ confirmation/update, out-for-delivery and delivered emails are automatic,
 linking to a durable order-status page reachable from email, account, or
 order number + email/phone verification. [Account/notification sources below]
 
-ANPU must keep its stricter privacy rule, which is better for Egypt COD:
+JACKAL must keep its stricter privacy rule, which is better for Egypt COD:
 tracking requires **order code + checkout phone, never phone alone**;
 lost-code recovery reveals only code/status/city, never street address.
 Copy Shopify's *reliability* (every status change sends a branded email from
@@ -215,7 +215,7 @@ and Analytics reports including conversion-rate breakdown
 referrer/device, abandoned checkouts list, and search-term reports.
 [SEO/analytics sources below]
 
-None of this is Shopify magic; all of it is a checklist ANPU must do once in
+None of this is Shopify magic; all of it is a checklist JACKAL must do once in
 Next.js/Django: sitemap, robots, canonicals (especially collection/filter
 URLs), Product JSON-LD with real price/availability in EGP, Open Graph images,
 Search Console submission, and a simple funnel view (even GA4 + Admin counts
@@ -230,7 +230,7 @@ Shopify marketing cites 99.9–99.99% uptime figures (claim, varies by page/plan
 Apps add reviews, bundles, loyalty, subscriptions, WhatsApp, shipping, etc.
 in minutes — at monthly cost and speed cost. [Hosting/app sources below]
 
-ANPU custom equivalent: one small VPS (Hetzner ~€6–7/mo incl. backups in
+JACKAL custom equivalent: one small VPS (Hetzner ~€6–7/mo incl. backups in
 earlier advice) or Railway Hobby ($5/mo + usage), Docker Compose, Cloudflare
 free CDN/DNS in front, automated backups, uptime check, and **our** maintenance.
 Cheaper and fully owned (cost comparison: custom cheapest above ~150
@@ -242,23 +242,23 @@ That operational discipline is part of "Shopify-level UX" customers feel.
 
 ---
 
-## 3. Honest comparison: Shopify vs ANPU today
+## 3. Honest comparison: Shopify vs JACKAL today
 
-ANPU column = checklist + memory as of 2026-12-15. "Verify" = planned in
+JACKAL column = checklist + memory as of 2026-12-15. "Verify" = planned in
 checklist, not confirmed live in this analysis. Do not present "verify" rows
 to customers as done.
 
-| Area | Shopify (Dawn/Horizon, Egypt store) | ANPU today (assumed) | Gap / verdict |
+| Area | Shopify (Dawn/Horizon, Egypt store) | JACKAL today (assumed) | Gap / verdict |
 |---|---|---|---|
 | Speed / CWV | Lean theme + CDN WebP; Dawn/Horizon ~89.8% shops pass all CWV (Shopify data 08 Dec 2026, eligible shops) | Next.js, small catalogue; budget "<2.5s interactive mid Android/4G" in checklist; real photos/hosting not live yet | **Winnable.** No apps. Must measure on real phone + mobile data; image discipline decides it |
 | Images | Auto WebP, resize, srcset, lazy-load via CDN/theme | Test/placeholder images; real bottle photos pending; one template required | **Gap until real photos.** Same cap/label/scale/background, `next/image`, priority only on LCP image |
-| Search | Predictive, typo-tolerant, synonyms, boosts, zero-result reports | Live search by ANPU + inspired-by name, clear button; bundle-contents search (memory) | **Close.** Add typo tolerance, recent searches, zero-result log in Admin |
-| Filters | Facets via Search & Discovery, chips, counts | Mood buttons with scent colours, collections Men's/Women's/Unisex, unisex in all three | **ANPU identity stronger.** Verify filter drawer + removable chips + honest counts + sort |
+| Search | Predictive, typo-tolerant, synonyms, boosts, zero-result reports | Live search by JACKAL + inspired-by name, clear button; bundle-contents search (memory) | **Close.** Add typo tolerance, recent searches, zero-result log in Admin |
+| Filters | Facets via Search & Discovery, chips, counts | Mood buttons with scent colours, collections Men's/Women's/Unisex, unisex in all three | **JACKAL identity stronger.** Verify filter drawer + removable chips + honest counts + sort |
 | Cards | Photo/price/badge/quick add, 2nd image rollover (Horizon) | Card + inspired-by, eye quick-view, heart wishlist, offer badge planned | **Close.** Verify one-line Add, compare-at price, sold-out honesty |
 | Product page | Gallery zoom, sticky ATC (Horizon), stock/back-in-stock, related, reviews app | Notes/quote/inspired-by restored; sticky bar, delivery dates, FAQ/reviews in checklist | **Verify sticky bar + delivery/COD before story.** Reviews only from delivered orders, never invented |
-| Scent finder / mood | No native equivalent (app/custom) | Scent finder under pagination, mood filters with family colours | **ANPU advantage.** Keep; do not bury it, do not crowd shop with it |
-| Bundles | App or native bundles (plan-dependent), generic | Own Bundles tab, compact grid, saving vs separate (up to 650 EGP banner), component stock planned | **ANPU advantage if atomic stock deduction verified** |
-| Offers | Automatic discounts + codes; complex BOGO scope often app/Plus | Automatic only, no coupons, Buy X Get Y / % presets, scope all/only/except, cheapest free, no double-discount | **ANPU advantage for Youssef's model.** Verify everywhere: card, cart, checkout agree |
+| Scent finder / mood | No native equivalent (app/custom) | Scent finder under pagination, mood filters with family colours | **JACKAL advantage.** Keep; do not bury it, do not crowd shop with it |
+| Bundles | App or native bundles (plan-dependent), generic | Own Bundles tab, compact grid, saving vs separate (up to 650 EGP banner), component stock planned | **JACKAL advantage if atomic stock deduction verified** |
+| Offers | Automatic discounts + codes; complex BOGO scope often app/Plus | Automatic only, no coupons, Buy X Get Y / % presets, scope all/only/except, cheapest free, no double-discount | **JACKAL advantage for Youssef's model.** Verify everywhere: card, cart, checkout agree |
 | Cart | Slide-out drawer, persistent | Drawer + free-delivery-after-offers progress, savings lines, undo (checklist) | **Verify.** This is where offers trust is won/lost |
 | Checkout | One-page default, auto-collapse, summary; Egypt: Paymob/Kashier + COD, +2% Shopify fee on gateway orders (Basic) | Guest COD checkout, code+phone tracking; Paymob not connected, "coming soon" | **Closable gap.** Copy form discipline; connect Paymob properly (hosted, webhook-verified) or stay COD-only honestly |
 | Express pay | Shop Pay **not available in Egypt** (no Shopify Payments); Apple Pay via gateway possible | None; Apple Pay/wallet via Paymob possible later | **No Egypt gap today.** Later-never until card share justifies |
@@ -268,8 +268,8 @@ to customers as done.
 | Analytics | Funnel, referrer/device, abandoned checkouts, search terms built in | Admin offers/orders; funnel/search analytics not confirmed | **Gap.** Start GA4/Search Console + simple Admin funnel; no heavy tag manager |
 | Admin / ops | Polished Admin, roles, apps, Flow (plan-dependent) | Django Admin is launch Admin; custom dashboard deferred; admin hidden from customers | **Acceptable.** Django Admin ugly-but-fast; never expose to customers; low-stock + order search must work |
 | Hosting / reliability | Managed, CDN, spikes, patches, backups included | VPS/Railway choice pending; domain/handle not yet claimed/bought (memory) | **Biggest real gap: operations.** Backups, monitoring, updates, Cloudflare — pre-launch must |
-| Cost (Egypt, COD) | ~1,700 EGP/mo fixed at launch volumes (estimate, Dec 2026 comparison) | ~350 EGP/mo fixed (estimate) | **ANPU cheaper**, especially above ~150 orders/mo; maintenance time is the hidden cost |
-| Brand freedom | Theme limits; checkout customisation limited off Plus | Full cream/charcoal, scent colours, Arabic-free English store, custom offers | **ANPU advantage.** Do not trade it for generic Shopify look |
+| Cost (Egypt, COD) | ~1,700 EGP/mo fixed at launch volumes (estimate, Dec 2026 comparison) | ~350 EGP/mo fixed (estimate) | **JACKAL cheaper**, especially above ~150 orders/mo; maintenance time is the hidden cost |
+| Brand freedom | Theme limits; checkout customisation limited off Plus | Full cream/charcoal, scent colours, Arabic-free English store, custom offers | **JACKAL advantage.** Do not trade it for generic Shopify look |
 
 ---
 
@@ -277,7 +277,7 @@ to customers as done.
 
 ### NOW — pre-launch, cheap, do before real customers
 
-| # | Action | Effort (est.) | Impact | ANPU adaptation |
+| # | Action | Effort (est.) | Impact | JACKAL adaptation |
 |---|---|---|---|---|
 | N1 | **Performance budget + real-phone test**: shop/product/checkout on mid-range Android, mobile data, sunlight; LCP/INP/CLS targets (≤2.5s / ≤200ms / ≤0.1 at p75 goal); fix top 3 blockers only | M | High — first impression = trust | 12/page stays; perfumes+price+Add above fold; no sideways scroll 360–430px |
 | N2 | **Image system**: one bottle template, real photos only (no fake photography), `next/image` everywhere, correct `sizes`, priority/fetchpriority only on LCP image, lazy below fold, fixed aspect ratios, self-hosted fonts via `next/font` | M (photo shoot is Youssef time, not code) | High — biggest LCP/CLS lever | Cream background consistent; notes/box shared templates labelled honestly |
@@ -287,13 +287,13 @@ to customers as done.
 | N6 | **Search/filter finish**: predictive results with photo+price, inspired-by match, typo tolerance (simple), recent searches, filter drawer + chips + honest counts, sort, Back restores exact place | M | High | Mood colours stay on buttons; scent finder stays under pagination |
 | N7 | **Product page order**: name/price/offer/qty-Add/delivery+COD before story; sticky mobile buy bar; gallery swipe+zoom (3 honest images); related by family; returns/contact visible | M | High | Longevity/sillage only when honestly tested; no invented claims |
 | N8 | **Trust plumbing**: real WhatsApp/Instagram/email/hours everywhere, order emails from own domain (confirmed/shipped/delivered) with tracking link, forgot-password works, lost-code recovery privacy rules tested | M | High — Egypt COD trust | WhatsApp confirmation only with consent; tracking code+phone only |
-| N9 | **SEO basics once**: titles/descriptions, canonicals, sitemap.xml, robots.txt, Product JSON-LD (EGP price/availability), OG images, Search Console + submit sitemap, redirects for renamed DEEP→ANPU URLs if any public | S–M | Medium now, compounds | English only; inspired-by names in title/description carefully (no trademark stuffing — "inspired by" wording) |
+| N9 | **SEO basics once**: titles/descriptions, canonicals, sitemap.xml, robots.txt, Product JSON-LD (EGP price/availability), OG images, Search Console + submit sitemap, redirects for renamed DEEP→JACKAL URLs if any public | S–M | Medium now, compounds | English only; inspired-by names in title/description carefully (no trademark stuffing — "inspired by" wording) |
 | N10 | **Analytics lite**: GA4 (deferred/lazy script) + Search Console + Admin counts (orders, revenue, low stock, zero-result searches, funnel counts from own events if cheap) | S | Medium | No tag-manager bloat; measure before adding anything |
 | N11 | **Launch acceptance test** (checklist §10) on real phone, hand-calc totals with Buy 2 Get 1, wrong-phone tracking reveals nothing | S | High | Youssef verdict on phone + laptop before launch announcement |
 
 ### NEXT — first month / after real orders exist
 
-| # | Action | Effort (est.) | Impact | ANPU adaptation |
+| # | Action | Effort (est.) | Impact | JACKAL adaptation |
 |---|---|---|---|---|
 | X1 | Reviews from delivered orders only, moderated, photos, verified mark; stars on card only then | M | High once orders exist | Never invented/fake social proof (locked rule) |
 | X2 | Paymob live: hosted checkout, webhook-verified, Meeza/wallets/Apple Pay as contracted, clear failure/retry states, reconcile in Admin | M–L (depends on Paymob onboarding) | High if card demand real | COD stays first; never fake card option; confirm contracted rate (earlier published 2.75% + 3 EGP — re-confirm) |
@@ -310,10 +310,10 @@ to customers as done.
 |---|---|---|
 | Shop Pay clone / saved-card wallet | Later, only via Paymob Apple Pay/wallets | Not available via Shopify in Egypt either; card share must justify |
 | Loyalty, subscriptions, gift cards, B2B | Later with repeat-purchase data | Crowding + ops before product-market fit |
-| Theme/block editor, app marketplace | **Never** | Huge effort, zero customer value at ANPU scale; Admin fields are enough |
+| Theme/block editor, app marketplace | **Never** | Huge effort, zero customer value at JACKAL scale; Admin fields are enough |
 | Shop app / native mobile app | **Never** (for now) | PWA-quality mobile web first; app store cost/support not justified |
 | Headless rebuild / framework change | **Never** | Next.js + Django already can hit CWV; rebuild = delay |
-| Coupon codes | **Never** (locked) | Automatic offers are ANPU's model |
+| Coupon codes | **Never** (locked) | Automatic offers are JACKAL's model |
 | Fake reviews, fake photos, invented notes/claims | **Never** (locked) | Trust is the brand in Egypt COD |
 | Arabic version | Later only if data demands | Removed by Youssef 2026-12-12; English-only locked for launch |
 | Heavy chat widget / popups / exit-intent | **Never** at launch | INP/CLS cost, crowding; WhatsApp link is enough |
@@ -333,10 +333,10 @@ to customers as done.
    checkout must agree to the pound. Trust lives here.
 4. **Predictive inspired-by search + filters + Back-restores-place (N6).**
    Perfume shoppers search the name they know. Finding it in <10 seconds is
-   ANPU's version of Shopify discovery, plus mood/scent-finder identity.
+   JACKAL's version of Shopify discovery, plus mood/scent-finder identity.
 5. **Trust plumbing: real contacts, order emails that arrive, code+phone
    tracking privacy tested (N8).** In Egypt COD, after-order silence kills
-   repeat orders and referrals. Shopify automates this; ANPU must prove it.
+   repeat orders and referrals. Shopify automates this; JACKAL must prove it.
 
 Everything else is optimisation. These five are launch.
 
@@ -358,7 +358,7 @@ Everything else is optimisation. These five are launch.
 
 ## 7. Risks / honest limits of this analysis
 
-- ANPU current state is from checklist/memory, **not a live repo audit** (task
+- JACKAL current state is from checklist/memory, **not a live repo audit** (task
   forbade touching laptop/repo). Every "verify" row needs a screenshot/test
   before Youssef is told it is done — per his 2026-12-14 instruction to
   diff-check/debug/fix before bringing the site back.
@@ -373,10 +373,10 @@ Everything else is optimisation. These five are launch.
 
 ## Sources (accessed 2026-12-15)
 
-Internal (ANPU state and locked decisions):
+Internal (JACKAL state and locked decisions):
 - `shopify-level-ux-checklist-rebuild.md` (2026-12-14) — MUST/SHOULD/LATER checklist, locked decisions.
 - `platform-cost-comparison-egypt.md` (2026-12-14) — Egypt cost estimates, break-even ~150 orders/mo, Paymob published rate to re-confirm.
-- MEMORY.md — ANPU rules: cream/charcoal, scent colours, bundles tab, automatic offers/no coupons, free delivery after offers, tracking code+phone, admin hidden, 50ml/12-per-page, scent finder, real assets only.
+- MEMORY.md — JACKAL rules: cream/charcoal, scent colours, bundles tab, automatic offers/no coupons, free delivery after offers, tracking code+phone, admin hidden, 50ml/12-per-page, scent finder, real assets only.
 
 Shopify performance / themes:
 - Shopify, Aggregated Core Web Vitals performance by Shopify Theme, data updated 08 Dec 2026 — Dawn/Horizon pass shares, methodology, app warning. https://performance.shopify.com/pages/theme-performance-data-table

@@ -11,10 +11,10 @@ export const btn = "inline-flex min-h-[48px] items-center justify-center whitesp
 export const btnGhost = "inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full border border-sand bg-white/50 px-6 text-sm font-semibold text-charcoal transition hover:bg-stone focus:outline-none focus-visible:ring-2 focus-visible:ring-earth";
 export const inputCls = "min-h-[52px] w-full rounded-2xl border border-sand bg-white/70 px-4 text-base text-charcoal placeholder:text-charcoal/45 focus:border-earth focus:outline-none focus:ring-2 focus:ring-sand/60";
 
-export function BottleArt({name,familyKey,imageUrl,test,className=""}:{name:string;familyKey?:string;imageUrl?:string;test?:boolean;className?:string}) {
+export function BottleArt({name,familyKey,imageUrl,test,className="",priority=false}:{name:string;familyKey?:string;imageUrl?:string;test?:boolean;className?:string;priority?:boolean}) {
   const f=family(familyKey||"musk_clean");
-  if (imageUrl) return <div className={`relative overflow-hidden ${className}`} style={{background:f.bg}}><Image src={imageUrl} alt={name} fill sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 400px" className="object-cover"/></div>;
-  const short=name.replace(/^Anpu\s+/,"").replace(/\s+Bundle$/,"");
+  if (imageUrl) return <div className={`relative overflow-hidden ${className}`} style={{background:f.bg}}><Image src={imageUrl} alt={name} fill priority={priority} sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 400px" className="object-cover"/></div>;
+  const short=name.replace(/^Jackal\s+/,"").replace(/\s+Bundle$/,"");
   return (
     <div className={`relative flex items-end justify-center overflow-hidden ${className}`} style={{background:`radial-gradient(ellipse 90% 70% at 50% 30%, #fffaf0 0%, ${f.bg} 55%, ${f.deep}40 100%)`}} aria-label={`${name} bottle`} role="img">
       <div className="absolute left-1/2 top-[7%] h-[82%] w-[66%] -translate-x-1/2 rounded-t-full border border-white/60 shadow-[inset_0_0_40px_rgba(255,255,255,0.55)]" style={{background:`linear-gradient(180deg, ${f.bg} 0%, #ffffff55 70%, transparent 100%)`}}/>
@@ -24,7 +24,7 @@ export function BottleArt({name,familyKey,imageUrl,test,className=""}:{name:stri
         <div className="h-[7px] w-[34%] bg-[#c9a86a]"/>
         <div className="relative flex aspect-[3/3.9] w-full flex-col items-center justify-center overflow-hidden rounded-[9%] border border-charcoal/20 px-1.5 shadow-[0_22px_38px_rgba(37,39,34,0.28)]" style={{background:`linear-gradient(105deg, #fffdf6 0%, ${f.bg} 48%, #fff8ea 78%, ${f.deep}55 130%)`}}>
           <span className="pointer-events-none absolute inset-y-0 left-[14%] w-[16%] bg-white/50 blur-[6px]" aria-hidden/>
-          <span className="font-serif text-[clamp(19px,4.5vw,30px)] leading-none text-charcoal">ANPU</span>
+          <span className="font-serif text-[clamp(14px,3.4vw,23px)] leading-none tracking-wide text-charcoal">JACKAL</span>
           <span className="mt-1 text-[7px] font-bold uppercase tracking-[0.34em] text-earth">Fragrances</span>
           <span className="mx-auto my-2.5 h-px w-3/5 bg-sand/80"/>
           <span className="line-clamp-2 text-center text-[10px] font-bold uppercase tracking-[0.14em]" style={{color:f.text}}>{short}</span>
@@ -41,6 +41,11 @@ export function Header() {
   const [open,setOpen]=useState(false);
   const [settings,setSettings]=useState<Settings|null>(null);
   const [isAdmin,setIsAdmin]=useState(false);
+  const [bestSaving,setBestSaving]=useState(0);
+  useEffect(()=>{ // Sidebar bundle saving is computed, never hardcoded.
+    api<{results:Bundle[]}>("/api/bundles/?page_size=100")
+      .then(d=>setBestSaving(d.results.reduce((m,b)=>Math.max(m,Number(b.saving)||0),0))).catch(()=>{});
+  },[]);
   useEffect(()=>{ api<Settings>("/api/settings/").then(setSettings).catch(()=>{}); },[]);
   useEffect(()=>{
     // Admin link is staff-only: guests/customers never render it.
@@ -75,7 +80,7 @@ export function Header() {
         <nav className="flex-1 overflow-y-auto py-2">
           {nav.map(([label,href])=>(
             <Link key={label} href={href} onClick={()=>setOpen(false)} className="flex min-h-[56px] items-center justify-between border-b border-stone px-6 text-base font-medium hover:bg-stone/60">
-              <span>{label}</span>{label==="Bundles"&&<span className="rounded-full bg-[#5C4470] px-3 py-1 text-xs font-bold text-white">Save up to 650 EGP</span>}
+              <span>{label}</span>{label==="Bundles"&&bestSaving>0&&<span className="rounded-full bg-[#5C4470] px-3 py-1 text-xs font-bold text-white">Save up to {egp(bestSaving)}</span>}
             </Link>))}
         </nav>
         {isAdmin && <a href={adminUrl()} className="flex min-h-[64px] items-center justify-between border-t border-sand/60 bg-charcoal px-6 font-semibold text-ivory">
@@ -114,7 +119,7 @@ export function Footer() {
   </footer>;
 }
 
-export function ProductCard({p,offers,onQuick}:{p:Product;offers:Offer[];onQuick:(p:Product)=>void}) {
+export function ProductCard({p,offers,onQuick,priority=false}:{p:Product;offers:Offer[];onQuick:(p:Product)=>void;priority?:boolean}) {
   const {addToCart,toggleWish,isWished,showToast}=useStore();
   const v=p.variants.find(x=>x.active)||p.variants[0];
   const offer=offerForProduct(p,offers);
@@ -122,7 +127,7 @@ export function ProductCard({p,offers,onQuick}:{p:Product;offers:Offer[];onQuick
   if(!v) return null;
   return <article className="flex flex-col overflow-hidden rounded-3xl border border-stone bg-white/55 shadow-[0_8px_30px_rgba(37,39,34,0.06)]">
     <div className="relative">
-      <Link href={`/product/${p.slug}`}><BottleArt name={p.name} familyKey={p.scent_family} imageUrl={p.image_url} test={p.is_test} className="aspect-[4/4.15] w-full"/></Link>
+      <Link href={`/product/${p.slug}`}><BottleArt name={p.name} familyKey={p.scent_family} imageUrl={p.image_url} test={p.is_test} priority={priority} className="aspect-[4/4.15] w-full"/></Link>
       {offer&&<span className="absolute left-2 top-2 rounded-full bg-[#8A3B2E] px-2.5 py-1 text-[11px] font-bold text-white">{offerLabel(offer)}</span>}
       <button aria-label={`Quick view ${p.name}`} onClick={()=>onQuick(p)} className="absolute bottom-2 left-2 flex h-11 w-11 items-center justify-center rounded-full bg-ivory/95 text-lg shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-earth"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button aria-label={wished?`Remove ${p.name} from wishlist`:`Save ${p.name} to wishlist`} aria-pressed={wished}

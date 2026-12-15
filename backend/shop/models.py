@@ -63,7 +63,7 @@ class Product(TimeStamped):
     gender = models.CharField(max_length=10, choices=Gender.choices, default=Gender.UNISEX)
     collections = models.ManyToManyField(Collection, blank=True, related_name="products")
     # Placeholder image URLs/paths only until real photos are supplied.
-    image_url = models.URLField(blank=True, help_text="Main bottle photo link (https://...). Leave empty to show the ANPU placeholder bottle art.")
+    image_url = models.URLField(blank=True, help_text="Main bottle photo link (https://...). Leave empty to show the JACKAL placeholder bottle art.")
     image_notes_url = models.URLField(blank=True)
     image_box_url = models.URLField(blank=True)
     active = models.BooleanField(default=True, help_text="Ticked = visible in the shop. Untick to hide without deleting.")
@@ -304,7 +304,7 @@ class Address(TimeStamped):
 
 
 def generate_order_code():
-    return "ANPU-" + "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(6))
+    return "JACKAL-" + "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(6))
 
 
 class Order(TimeStamped):
@@ -487,6 +487,20 @@ class StoreSettings(TimeStamped):
 
     def __str__(self):
         return "Store settings"
+
+
+class SearchLog(TimeStamped):
+    """A shop search that found nothing. Youssef reads these in Admin to
+    see what customers wanted (Shopify-style zero-result report)."""
+    term = models.CharField(max_length=120)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Search with no results"
+        verbose_name_plural = "Searches with no results (advanced)"
+
+    def __str__(self):
+        return self.term
 
 
 class AuditLog(TimeStamped):

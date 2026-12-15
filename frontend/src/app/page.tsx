@@ -20,6 +20,21 @@ function Shop() {
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [quick,setQuick]=useState<Product|null>(null);
+  const [suggestions,setSuggestions]=useState<Product[]>([]);
+  const [searchFocus,setSearchFocus]=useState(false);
+  const [recent,setRecent]=useState<string[]>([]);
+  useEffect(()=>{ try{ const r=JSON.parse(localStorage.getItem("jackal_recent_searches")||"[]");
+    if(Array.isArray(r)) setRecent(r.filter(x=>typeof x==="string").slice(0,5)); }catch{} },[]);
+  const saveRecent=(term:string)=>{ const t=term.trim(); if(t.length<2) return;
+    setRecent(prev=>{ const next=[t,...prev.filter(x=>x.toLowerCase()!==t.toLowerCase())].slice(0,5);
+      try{ localStorage.setItem("jackal_recent_searches",JSON.stringify(next)); }catch{} return next; }); };
+  // Predictive suggestions: photo + name + inspired-by + price while typing.
+  useEffect(()=>{
+    if(state.tab!=="perfumes"||state.search.trim().length<2){ setSuggestions([]); return; }
+    const t=setTimeout(()=>{ api<Paged<Product>>(`/api/products/?page_size=6&search=${encodeURIComponent(state.search.trim())}`)
+      .then(d=>setSuggestions(d.results)).catch(()=>setSuggestions([])); },200);
+    return ()=>clearTimeout(t);
+  },[state.search,state.tab]);
   const restored=useRef(false);
   const gridRef=useRef<HTMLDivElement>(null);
   const {addToCart}=useStore();
@@ -87,7 +102,7 @@ function Shop() {
         setBundles(d.results); setBundleTotal(d.count);
       } else {
         const q=new URLSearchParams({page:String(state.page)});
-        if(state.search) q.set("search",state.search);
+        if(state.search){ q.set("search",state.search); q.set("log","1"); }
         if(state.collection) q.set("collection",state.collection);
         if(state.mood) q.set("scent_family",state.mood);
         if(state.sort) q.set("ordering",state.sort);
@@ -126,12 +141,35 @@ function Shop() {
 
     {/* Search + sort, one slim row */}
     <div className="mt-3 flex items-center gap-2">
-      <div className="relative flex-1">
+      <div className="relative flex-1" onBlur={e=>{ if(!e.currentTarget.contains(e.relatedTarget as Node)) setSearchFocus(false); }}>
         <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-charcoal/50" aria-hidden>⌕</span>
         <input value={state.search} onChange={e=>update({search:e.target.value,page:1})}
+          onFocus={()=>setSearchFocus(true)}
+          onKeyDown={e=>{ if(e.key==="Enter"){ saveRecent(state.search); setSearchFocus(false); }
+                          if(e.key==="Escape") setSearchFocus(false); }}
           placeholder={state.tab==="bundles"?"Search bundles":"Search perfume"}
-          aria-label="Search" className="min-h-[50px] w-full rounded-full border border-sand bg-white/70 pl-11 pr-12 text-base placeholder:text-charcoal/45 focus:border-earth focus:outline-none focus:ring-2 focus:ring-sand/60"/>
+          aria-label="Search" role="combobox" aria-expanded={searchFocus&&(suggestions.length>0||recent.length>0)}
+          className="min-h-[50px] w-full rounded-full border border-sand bg-white/70 pl-11 pr-12 text-base placeholder:text-charcoal/45 focus:border-earth focus:outline-none focus:ring-2 focus:ring-sand/60"/>
         {state.search&&<button aria-label="Clear search" onClick={()=>update({search:"",page:1})} className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-xl hover:bg-stone">×</button>}
+        {searchFocus&&state.tab==="perfumes"&&state.search.trim().length>=2&&suggestions.length>0&&(
+          <ul className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-3xl border border-sand bg-ivory shadow-2xl" role="listbox" aria-label="Search suggestions">
+            {suggestions.map(p=>{ const v=p.variants.find(x=>x.active)||p.variants[0]; return (
+              <li key={p.id}><Link href={`/product/${p.slug}`} onClick={()=>saveRecent(state.search)}
+                className="flex min-h-[64px] items-center gap-3 px-3 py-2 hover:bg-stone/70 focus:bg-stone/70 focus:outline-none">
+                <BottleArt name={p.name} familyKey={p.scent_family} imageUrl={p.image_url} className="h-12 w-10 shrink-0 rounded-xl"/>
+                <span className="min-w-0 flex-1"><span className="block truncate font-serif text-base leading-tight">{p.name}</span>
+                {p.inspired_by&&<span className="block truncate text-xs text-charcoal/60">Inspired by {p.inspired_by}</span>}</span>
+                <span className="shrink-0 text-sm font-bold">{v?egp(v.price):""}</span>
+              </Link></li>); })}
+          </ul>)}
+        {searchFocus&&state.tab==="perfumes"&&state.search.trim().length<2&&recent.length>0&&(
+          <div className="absolute inset-x-0 top-full z-40 mt-2 rounded-3xl border border-sand bg-ivory p-3 shadow-2xl">
+            <p className="px-1 text-xs font-bold uppercase tracking-wider text-charcoal/55">Recent searches</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {recent.map(r=><button key={r} onClick={()=>update({search:r,page:1})}
+                className="min-h-[44px] rounded-full border border-sand bg-white/70 px-4 text-sm font-semibold hover:bg-stone">{r}</button>)}
+            </div>
+          </div>)}
       </div>
       {state.tab==="perfumes"&&<label className="sr-only" htmlFor="sort">Sort perfumes</label>}
       {state.tab==="perfumes"&&<select id="sort" value={state.sort} onChange={e=>update({sort:e.target.value,page:1})}
@@ -170,7 +208,7 @@ function Shop() {
         <p className="mb-3 text-sm text-charcoal/65" aria-live="polite">{total===0?"No perfumes found":`Showing ${(state.page-1)*12+1}–${Math.min(state.page*12,total)} of ${total} perfumes · Page ${state.page} of ${pages}`}</p>
         {products.length===0
           ? <div className="rounded-3xl border border-stone bg-white/50 p-10 text-center"><p className="font-serif text-2xl">No match for that search</p><p className="mt-2 text-sm text-charcoal/65">Try another name, or clear the filters.</p><button onClick={clearFilters} className={`${btn} mt-5`}>Clear filters</button></div>
-          : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">{products.map(p=><ProductCard key={p.id} p={p} offers={offers} onQuick={setQuick}/>)}</div>}
+          : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">{products.map((p,i)=><ProductCard key={p.id} p={p} offers={offers} onQuick={setQuick} priority={i<4}/>)}</div>}
 
         {pages>1&&<nav className="mt-8 flex items-center justify-center gap-2" aria-label="Perfume pages">
           <button disabled={state.page<=1} onClick={()=>{update({page:state.page-1});glideToGrid();}} className={`${btnGhost} px-5 disabled:opacity-40`}>Previous</button>

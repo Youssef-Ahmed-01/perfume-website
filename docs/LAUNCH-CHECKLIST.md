@@ -1,18 +1,18 @@
-# ANPU — Launch Checklist
+# JACKAL — Launch Checklist
 
 > Status: draft, 14 December 2026. Nothing here is launched yet.
-> ANPU is the brand name (renamed from DEEP on 2026-12-15). The final name has not been chosen.
+> Brand history: DEEP -> ANPU -> JACKAL (website renamed to JACKAL on 2026-12-15 at Youssef instruction).
+> JACKAL proper clearance (Egypt Class 3 trademark, Instagram/TikTok handles, domain) has NOT been done yet.
+> Nothing has been claimed or bought. Do not print labels or buy a domain until clearance is done.
 > Checkboxes are empty on purpose: tick them only when really done and
 > checked, not when planned.
 
 ## Decisions Youssef must make
 
-- [ ] Final brand name. DEEP is already used, per Youssef on
-  14 December 2026. Direction so far: real words (English, Arabic, French,
-  or any language), not invented names ending in "-ra"; Pantheon-style
-  names mixing Romanian and Muslim culture were also asked for. No name
-  chosen yet. Renaming touches the shop, code, domain, social accounts,
-  packaging, and labels, so decide before printing or buying a domain.
+- [ ] JACKAL clearance: Egypt Class 3 trademark check (official ITDA/attorney
+  confirmation), Instagram/TikTok handle check, and domain check/price.
+  The website already says JACKAL, but the name is not cleared, claimed,
+  or bought yet. Decide before printing labels or buying a domain.
 - [ ] Delivery method: self or local Alexandria courier, versus a
   nationwide courier such as Bosta or Mylerz.
 - [ ] Delivery fee: keep 70 EGP flat, raise to about 100 EGP flat, or use
@@ -98,7 +98,7 @@
 - [ ] Perfumes tab shows perfumes only; Bundles tab shows compact bundle
   cards (2 across on phone). Tabs scroll away naturally; only the slim
   header stays pinned.
-- [ ] Live search finds a perfume by ANPU name and by inspired-by name in
+- [ ] Live search finds a perfume by JACKAL name and by inspired-by name in
   under 10 seconds, with a clear button. Bundle search matches bundle
   contents.
 - [ ] Shop by mood buttons carry scent-family colours and fill when

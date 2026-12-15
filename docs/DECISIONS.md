@@ -1,8 +1,8 @@
-# ANPU — Decisions
+# JACKAL — Decisions
 
 > Status: draft, 14 December 2026. This file records decisions already
 > made, so they are not re-argued or accidentally undone. Estimates are
-> marked as estimates. ANPU is the brand name (renamed from DEEP on 2026-12-15).
+> marked as estimates. JACKAL is the brand name (renamed from DEEP on 2026-12-15).
 
 ## Brand and store basics
 

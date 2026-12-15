@@ -1,4 +1,4 @@
-"""Employee roles for ANPU Admin.
+"""Employee roles for JACKAL Admin.
 
 Owner    = the single superuser (Youssef). Never share it, never create a
            second superuser for an employee.
@@ -15,7 +15,7 @@ from django.contrib.contenttypes.models import ContentType
 
 # model label -> actions. Actions: view/add/change/delete.
 ROLE_PERMISSIONS = {
-    "ANPU Manager": {
+    "JACKAL Manager": {
         # Runs the store day to day. Cannot manage users/groups, cannot
         # delete orders, cannot delete store settings.
         "shop.product": ["view", "add", "change", "delete"],
@@ -33,8 +33,9 @@ ROLE_PERMISSIONS = {
         "shop.storesettings": ["view", "change"],
         "shop.inventorymovement": ["view"],
         "shop.auditlog": ["view"],
+        "shop.searchlog": ["view", "delete"],
     },
-    "ANPU Order Staff": {
+    "JACKAL Order Staff": {
         # Packs/confirms/ships orders. Sees customer delivery details for
         # orders only; cannot edit products, prices or offers.
         "shop.order": ["view", "change"],
@@ -45,7 +46,7 @@ ROLE_PERMISSIONS = {
         "shop.customerprofile": ["view"],
         "shop.address": ["view"],
     },
-    "ANPU Inventory Staff": {
+    "JACKAL Inventory Staff": {
         # Counts bottles and updates stock. Price fields are read-only
         # for this role in Admin (see VariantAdmin.get_readonly_fields).
         # No orders, so no customer names/addresses/phone numbers.
@@ -55,7 +56,7 @@ ROLE_PERMISSIONS = {
         "shop.bundleitem": ["view"],
         "shop.inventorymovement": ["view"],
     },
-    "ANPU Content Staff": {
+    "JACKAL Content Staff": {
         # Writes perfume pages and bundles, approves reviews.
         # Cannot create offers (money) or touch orders/settings.
         "shop.product": ["view", "add", "change"],
@@ -69,10 +70,10 @@ ROLE_PERMISSIONS = {
 
 # CustomerProfile.role value that matches each group (label shown in Admin).
 GROUP_TO_PROFILE_ROLE = {
-    "ANPU Manager": "manager",
-    "ANPU Order Staff": "order_staff",
-    "ANPU Inventory Staff": "inventory_staff",
-    "ANPU Content Staff": "content_staff",
+    "JACKAL Manager": "manager",
+    "JACKAL Order Staff": "order_staff",
+    "JACKAL Inventory Staff": "inventory_staff",
+    "JACKAL Content Staff": "content_staff",
 }
 
 

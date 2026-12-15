@@ -1,4 +1,4 @@
-# ANPU Deployment — putting the store online
+# JACKAL Deployment — putting the store online
 
 **Status: deploy-ready, not deployed.** Nothing has been bought or
 published. This guide is the exact route when Youssef says go.
@@ -37,12 +37,12 @@ Estimate: small VPS ~€6–7/month incl. backups + domain ~$11/year.
 
 ### 1. Domain and DNS
 
-1. Buy the domain (planned: `anpuperfumes.com` — **not bought yet**;
+1. Buy the domain (planned: `jackalperfumes.com` — **not bought yet**;
    check the Instagram handle question first, see launch checklist).
 2. In the domain DNS panel add:
    - `A` record: `@` → your server IPv4
    - `A` record: `www` → your server IPv4 (or `CNAME www → @`)
-3. Wait for DNS to resolve (`dig anpuperfumes.com` shows the server IP)
+3. Wait for DNS to resolve (`dig jackalperfumes.com` shows the server IP)
    before first start, so Caddy can get the HTTPS certificate.
 
 ### 2. Server
@@ -61,25 +61,25 @@ ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw enable
 ### 3. Code and secrets
 
 ```bash
-git clone https://github.com/Youssef-Ahmed-01/perfume-website.git anpu
-cd anpu
+git clone https://github.com/Youssef-Ahmed-01/perfume-website.git jackal
+cd jackal
 cp .env.example .env.production
 ```
 
 Edit `.env.production` — every value below is required in production:
 
 ```bash
-DOMAIN=anpuperfumes.com
+DOMAIN=jackalperfumes.com
 DJANGO_ENV=production
 DJANGO_DEBUG=0
 DJANGO_SECRET_KEY=<64+ random chars: python3 -c "import secrets; print(secrets.token_urlsafe(64))">
-DJANGO_ALLOWED_HOSTS=anpuperfumes.com,www.anpuperfumes.com
-CORS_ALLOWED_ORIGINS=https://anpuperfumes.com,https://www.anpuperfumes.com
-CSRF_TRUSTED_ORIGINS=https://anpuperfumes.com,https://www.anpuperfumes.com
-FRONTEND_URL=https://anpuperfumes.com
-NEXT_PUBLIC_SITE_URL=https://anpuperfumes.com
-POSTGRES_DB=anpu
-POSTGRES_USER=anpu
+DJANGO_ALLOWED_HOSTS=jackalperfumes.com,www.jackalperfumes.com
+CORS_ALLOWED_ORIGINS=https://jackalperfumes.com,https://www.jackalperfumes.com
+CSRF_TRUSTED_ORIGINS=https://jackalperfumes.com,https://www.jackalperfumes.com
+FRONTEND_URL=https://jackalperfumes.com
+NEXT_PUBLIC_SITE_URL=https://jackalperfumes.com
+POSTGRES_DB=jackal
+POSTGRES_USER=jackal
 POSTGRES_PASSWORD=<long random: openssl rand -base64 32>
 # Email (real SMTP, otherwise mail is only printed to logs):
 EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
@@ -88,7 +88,7 @@ EMAIL_PORT=587
 EMAIL_HOST_USER=<...>
 EMAIL_HOST_PASSWORD=<...>
 EMAIL_USE_TLS=1
-DEFAULT_FROM_EMAIL=ANPU <orders@anpuperfumes.com>
+DEFAULT_FROM_EMAIL=JACKAL <orders@jackalperfumes.com>
 ```
 
 Never commit `.env.production` (it is git-ignored). Keep a copy in a
@@ -99,7 +99,7 @@ password manager.
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 docker compose -f docker-compose.prod.yml --env-file .env.production ps
-curl https://anpuperfumes.com/api/health/
+curl https://jackalperfumes.com/api/health/
 ```
 
 Migrations, role groups and static collection run automatically.
@@ -127,7 +127,7 @@ once you are sure HTTPS stays.)
 ### 7. Updates
 
 ```bash
-cd ~/anpu && git pull
+cd ~/jackal && git pull
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 docker compose -f docker-compose.prod.yml --env-file .env.production \
   exec backend python manage.py test   # optional but recommended
@@ -142,17 +142,17 @@ changing the domain means rebuilding (the command above does).
 # Manual backup (also test the restore!):
 COMPOSE_FILE=docker-compose.prod.yml ENV_FILE=.env.production ./scripts/backup.sh
 COMPOSE_FILE=docker-compose.prod.yml ENV_FILE=.env.production \
-  TEST_RESTORE=1 ./scripts/restore.sh backups/anpu-db-<stamp>.dump
+  TEST_RESTORE=1 ./scripts/restore.sh backups/jackal-db-<stamp>.dump
 ```
 
 - Schedule daily backups with cron on the server, e.g. 03:30:
-  `30 3 * * * cd ~/anpu && COMPOSE_FILE=docker-compose.prod.yml ENV_FILE=.env.production ./scripts/backup.sh >> backups/backup.log 2>&1`
+  `30 3 * * * cd ~/jackal && COMPOSE_FILE=docker-compose.prod.yml ENV_FILE=.env.production ./scripts/backup.sh >> backups/backup.log 2>&1`
 - **Copy backups off the server** (Hetzner Storage Box / your laptop /
   object storage). A backup on the same disk is not a backup.
 - Keep at least 7 daily + 4 weekly. Test a scratch restore monthly.
 - Media files live in the `media_data` Docker volume; back it up too
   if you upload photos to the server instead of using photo links:
-  `docker run --rm -v anpu_media_data:/data -v "$PWD/backups":/backup alpine tar czf /backup/media-$(date +%F).tgz -C /data .`
+  `docker run --rm -v jackal_media_data:/data -v "$PWD/backups":/backup alpine tar czf /backup/media-$(date +%F).tgz -C /data .`
   (volume name prefix = project folder name; check `docker volume ls`).
 
 ### 9. Rollback
@@ -167,7 +167,7 @@ COMPOSE_FILE=docker-compose.prod.yml ENV_FILE=.env.production \
 
 ```bash
 docker compose -f docker-compose.prod.yml --env-file .env.production logs -f backend
-curl https://anpuperfumes.com/api/health/
+curl https://jackalperfumes.com/api/health/
 ```
 
 Point a free uptime monitor at `/api/health/` after launch.
@@ -226,7 +226,7 @@ Estimate: Hobby plan $5/month including $5 usage; costs grow with usage.
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | `https://your-domain` | Build-time, sitemap/OG |
 | `INTERNAL_API_URL` | `http://backend:8000` | same (Docker) | Server-side sitemap fetch |
 | `FRONTEND_URL` | `http://localhost:3000` | `https://your-domain` | Password-reset links |
-| `DOMAIN` | — | `anpuperfumes.com` | Caddy certificate + routing |
+| `DOMAIN` | — | `jackalperfumes.com` | Caddy certificate + routing |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | console stub | real SMTP | Order + reset emails |
 | `GUNICORN_WORKERS/THREADS` | 2/4 | 2/4 to start | Raise with traffic/RAM |
 | `LOG_LEVEL` | `INFO` | `INFO` | Console logs |
@@ -249,8 +249,8 @@ Estimate: Hobby plan $5/month including $5 usage; costs grow with usage.
 
 ### Only Youssef can do / decide
 
-- [ ] Check `@anpu_egypt`/`@anpu_eg` in Instagram, then claim
-      `@anpuperfumes` + buy `anpuperfumes.com`
+- [ ] Check `@jackal_egypt`/`@jackal_eg` in Instagram, then claim
+      `@jackalperfumes` + buy `jackalperfumes.com`
 - [ ] Choose hosting (Hetzner vs Railway), create account, pay
 - [ ] Real products, prices, notes, photos (replace 20 test perfumes
       + 3 test bundles)
@@ -259,6 +259,6 @@ Estimate: Hobby plan $5/month including $5 usage; costs grow with usage.
       unconfirmed — do not launch promising it)
 - [ ] SMTP email account for order confirmations + password resets
 - [ ] Returns/exchange policy final wording (placeholder in shop)
-- [ ] Trademark: official ITDA/attorney confirmation for ANPU
+- [ ] Trademark: official ITDA/attorney confirmation for JACKAL
 - [ ] Paymob account when card payment is wanted (stays "coming soon")
 - [ ] Final phone test in sunlight on mobile data (launch checklist)

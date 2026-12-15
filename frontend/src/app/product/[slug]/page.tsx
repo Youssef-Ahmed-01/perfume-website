@@ -38,7 +38,14 @@ export default function ProductPage(){
     while(added<businessDays){ d.setDate(d.getDate()+1); if(d.getDay()!==5&&d.getDay()!==6) added++; }
     return d.toLocaleDateString("en-EG",{weekday:"short",day:"numeric",month:"short"});
   };
+  const jsonLd={"@context":"https://schema.org","@type":"Product",name:p.name,
+    description:p.description||undefined,brand:{"@type":"Brand",name:"JACKAL"},
+    image:p.image_url||undefined,
+    offers:v?{"@type":"Offer",priceCurrency:"EGP",price:Number(v.price),
+      availability:v.stock>0?"https://schema.org/InStock":"https://schema.org/OutOfStock",
+      url:`/product/${p.slug}`}:undefined};
   return <div className="pb-24 pt-4 lg:pb-10">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
     <button onClick={()=>router.back()} className="inline-flex min-h-[44px] items-center font-semibold underline-offset-4 hover:underline">← Back to shop</button>
     <div className="mt-2 grid gap-8 lg:grid-cols-2 lg:gap-14">
       <div className="order-2 hidden lg:order-1 lg:block">

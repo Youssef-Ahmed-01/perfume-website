@@ -65,7 +65,7 @@ export default function AccountPage() {
         setAuthToken(res.token);
         setPassword("");
         await loadAccount();
-        setNotice(mode === "register" ? "Account created. Welcome to ANPU." : "Welcome back.");
+        setNotice(mode === "register" ? "Account created. Welcome to JACKAL." : "Welcome back.");
       } else if (mode === "forgot") {
         const res = await api<{ detail: string }>("/api/auth/forgot-password/", {
           method: "POST", body: JSON.stringify({ email: email.trim() }),

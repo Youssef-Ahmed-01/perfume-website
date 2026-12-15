@@ -1,3 +1,5 @@
+import difflib
+
 from django.db.models import Q
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
@@ -6,7 +8,7 @@ from rest_framework.response import Response
 
 from . import services
 from .models import (Bundle, Collection, Offer, Order, OrderItem, Product,
-                     Review, StoreSettings, WishlistItem)
+                     Review, SearchLog, StoreSettings, WishlistItem)
 from .serializers import (BundleSerializer, CollectionSerializer,
                           CustomerOrderSerializer, OfferSerializer,
                           ProductSerializer, ReviewSerializer,
@@ -65,7 +67,23 @@ class ProductViewSet(ReadPublicWriteAdmin):
         params = self.request.query_params
         search = params.get("search", "").strip()
         if search:
-            qs = qs.filter(Q(name__icontains=search) | Q(inspired_by__icontains=search))
+            matched = qs.filter(Q(name__icontains=search)
+                                | Q(inspired_by__icontains=search))
+            if matched.exists():
+                qs = matched
+            else:
+                # Typo tolerance: "sauvge" should still find Sauvage.
+                # Compare the term with every word of every name/inspired-by
+                # name; keep products whose best word is close enough.
+                term = search.lower()
+                keep = []
+                for p in qs.only("id", "name", "inspired_by"):
+                    words = f"{p.name} {p.inspired_by}".lower().split()
+                    best = max((difflib.SequenceMatcher(None, term, w).ratio()
+                                for w in words), default=0)
+                    if best >= 0.72:
+                        keep.append(p.id)
+                qs = qs.filter(id__in=keep)
         collection = params.get("collection", "").strip().lower()
         if collection in ("mens", "womens"):
             # Unisex appears in Men's and Women's without duplication.
@@ -83,6 +101,19 @@ class ProductViewSet(ReadPublicWriteAdmin):
         elif ordering == "newest":
             qs = qs.order_by("-created_at")
         return qs
+
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        # Zero-result log for Admin (only the main shop grid sends log=1,
+        # so predictive typing does not flood it).
+        search = request.query_params.get("search", "").strip()
+        if search and request.query_params.get("log") == "1":
+            count = response.data.get("count", 0) if isinstance(
+                response.data, dict) else len(response.data)
+            if count == 0:
+                SearchLog.objects.create(term=search[:120])
+        return response
 
 
 class BundleViewSet(ReadPublicWriteAdmin):
