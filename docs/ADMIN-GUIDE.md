@@ -1,291 +1,414 @@
-# ANPU — Admin Guide
+# ANPU Admin Guide — running your store without code
 
-> For Youssef. Plain steps for running the store in Django Admin.
-> Status: draft, 14 December 2026. ANPU is the brand name (renamed from DEEP on 2026-12-15);
-> the final name has not been chosen yet.
->
-> Decision for launch: use Django Admin. The custom Next.js Admin
-> dashboard is deferred for speed, not cancelled.
+This is the complete manual for the ANPU Admin dashboard. Everything here
+is done in the browser. You never need to edit code to run the store.
 
-## Important rules first
+- **Shop (customers):** http://localhost:3000 on the laptop
+  (phone on the same Wi-Fi: http://192.168.1.10:3000)
+- **Admin (you):** http://localhost:8000/admin/
+  When you are signed in to the shop as staff, an **Admin** button also
+  appears in the shop menu and on your account page. Guests and customers
+  never see it.
+- **Employees and roles:** see [EMPLOYEES-AND-ADMINS.md](EMPLOYEES-AND-ADMINS.md)
+- **Putting the store online:** see [DEPLOYMENT.md](DEPLOYMENT.md)
 
-- Admin is private. It must never appear to, or be reachable by, customers
-  from the public shop. Guests and normal customers see no Admin link.
-  If you sign in on the shop with your admin account (your email and Admin
-  password), an "Admin" link appears in the menu sidebar and an
-  "Open Admin" button on your account page, visible only to staff. Keep it that
-  way.
-- Your Admin account is the superuser you created yourself on the laptop.
-  You typed the password yourself in your Terminal; never send it in chat.
-- Do not invent product information, descriptions, notes, claims, contact
-  details, or photos. Empty and honest is better than fake. Replace test
-  data with real data before launch.
-- There are no coupon codes in ANPU. Offers apply automatically. Do not
-  look for a Coupons section; there is none, by design.
-- Card payment through Paymob is not connected. Cash on Delivery is the
-  only live payment method. Do not tell customers card payment works until
-  it is really connected and tested.
+![Admin dashboard](assets/admin-dashboard.png)
 
-## Start the store on the laptop
+---
 
-From the repository README:
+## 1. Rules that protect you (read once)
+
+1. **Cash on Delivery is the only live payment.** Card payment (Paymob)
+   is "coming soon" and is not connected. The shop never pretends a card
+   payment worked, and Admin will not let you switch card payment on
+   until it is really connected.
+2. **There are no coupon codes.** Discounts are *offers* that apply
+   automatically in the cart. That is deliberate and simpler for customers.
+3. **Delivery is currently 70 EGP, free over 2,000 EGP after offers.**
+   These figures are **not final** — they wait for your courier decision.
+   Do not promise them to customers until you confirm the real price.
+4. **Never invent product facts.** No fake photos, notes, reviews or
+   contact details. Empty is better than wrong: the shop hides contact
+   details until real ones are entered, and shows placeholder bottle art
+   until real photos exist.
+5. **The catalogue is still TEST data** (20 test perfumes, 3 test
+   bundles). Replace names, prices, notes and photos with the real ones
+   before launch. The dashboard reminds you while test items remain.
+6. **Tracking privacy:** customers track with order code **plus** phone
+   number. Never ask a customer to share their order code publicly, and
+   never read an address out to someone who only knows a phone number.
+7. **Your owner login is yours alone.** Employees get their own logins
+   with limited roles. See the employees guide.
+
+---
+
+## 2. Start and stop the store on the laptop
+
+Open a terminal in the project folder:
 
 ```bash
 cd ~/deep-website
-cp .env.example .env   # local development defaults only, first time only
+docker compose up -d        # start shop + admin + database
+docker compose ps           # check everything is "Up"
+docker compose logs -f      # watch logs (Ctrl+C stops watching, not the store)
+docker compose down         # stop (data is kept)
+```
+
+- Shop: http://localhost:3000 · Admin: http://localhost:8000/admin/
+- If Docker says "permission denied", log out and back in once (your user
+  was added to the docker group), or run `newgrp docker` in that terminal.
+- After code changes: `docker compose up -d --build`.
+
+---
+
+## 3. Sign in to Admin
+
+1. Go to http://localhost:8000/admin/
+2. Username `youssef` (the owner account you created) + your password.
+3. You land on the dashboard (below). Use **Log out** (top right) on any
+   computer that is not yours.
+
+Forgot the owner password? See Troubleshooting (§13). Employees ask you
+to reset theirs — never share yours.
+
+---
+
+## 4. The dashboard (Admin home)
+
+The home page is cards, not a technical list. You only see cards your
+role can use:
+
+| Card | What it tells you | Buttons |
+|---|---|---|
+| **Orders** | Pending count (big number), to-ship, orders today, EGP today, latest 5 orders | Confirm pending orders · All orders |
+| **Stock** | How many perfumes have 3 or fewer bottles, listed by name | Update stock & prices |
+| **Perfumes & bundles** | Live perfumes, bundles | Add a perfume · All perfumes · Bundles · Collections |
+| **Offers** | How many offers are live | One-click presets (Buy 2 Get 1, etc.) · All offers |
+| **Customers & reviews** | Customer accounts, reviews waiting | Customers · Approve reviews |
+| **Store settings** | Delivery figures + payment status | Delivery, contact & announcement |
+| **Team** (owner only) | Employees and roles | Add an employee · All users · Role groups |
+
+Warnings appear at the top when something needs you before launch
+(missing contact details, test catalogue). **Advanced** at the bottom
+(stock history, audit log, saved addresses, wishlists) is technical —
+you rarely need it, and employees mostly cannot see it.
+
+Every list page works the same way: **search box** at the top, **filters**
+on the right, tick boxes on the left for bulk actions, and some columns
+you can **edit directly in the list** (then press Save at the bottom).
+
+---
+
+## 5. Perfumes (products)
+
+### Add a perfume
+
+Dashboard → **Add a perfume**, then fill in:
+
+- **Name** — what customers see, e.g. `Anpu Rose`. The slug (web address)
+  fills itself in; leave it.
+- **Inspired by** — the perfume it is inspired by. Customers can search
+  by this name in the shop, so spell it the way they would type it.
+- **Quote** — one short line shown on the product page (optional).
+- **Description & notes** — plain language first, then top/heart/base
+  notes. Only true notes for the real perfume.
+- **Gender / Scent family** — Men's, Women's or Unisex. Unisex
+  automatically appears in all three collections. The shop colour comes
+  from the scent family (floral = dusty rose, oud/woody = brown+gold,
+  warm & sweet = caramel, fresh = sage, musk/clean = ivory,
+  spice = bronze, night = plum). You do not pick colours.
+- **Collections** — normally matches the gender; unisex is handled for you.
+- **Sort order** — lower number = earlier in the shop ("Featured").
+- **Active** — ticked = visible in the shop. Untick to hide a perfume
+  without deleting it (use this instead of delete for anything that has
+  ever been ordered).
+- **Is test** — ticked for test catalogue items. Untick only for real
+  products. The dashboard warning counts these.
+- **Photos** — paste `https://` photo links: bottle, notes, box.
+  Empty shows the ANPU placeholder bottle art. Real photos must be one
+  consistent template (same cap, label size, background) before launch.
+
+At the bottom, **Size, price & stock** (the "variant"):
+
+- **SKU** — your stock code, unique, e.g. `ANPU-ROSE-50`.
+- **Size ml** — launch is **50ml only**. One row per perfume.
+- **Price** — EGP. **Compare-at price** — optional old price shown
+  crossed out; it must be higher than the price.
+- **Stock** — bottles you physically have. Orders reduce it
+  automatically; cancellations put it back automatically.
+- **Active** — untick to stop selling this size.
+
+Press **Save**. Then open the shop and check the perfume looks right on
+your phone before you tell anyone.
+
+### Edit prices and stock quickly
+
+Dashboard → **Update stock & prices**. Price, stock and Active are
+editable right in the list. Change the numbers, press **Save**.
+The same works for sort order/Active in **All perfumes**.
+
+### Sold out and low stock
+
+Stock 0 shows "Sold out" and disables Add. Stock 1–3 shows
+"Only X left". The dashboard Stock card lists everything at 3 or fewer.
+
+### Delete vs hide
+
+Deleting a perfume also deletes its variants. Prefer **untick Active**.
+Only delete test items and mistakes that were never ordered.
+
+---
+
+## 6. Collections
+
+Men's / Women's / Unisex. You should not need new collections at launch.
+**Collections** in Admin lets you rename, reorder (sort order) or hide
+one. Remember unisex perfumes appear in all three automatically — never
+duplicate a perfume to put it in two collections.
+
+---
+
+## 7. Bundles
+
+A bundle is a set of perfumes sold together for one price.
+
+Dashboard → **Bundles** → **Add bundle**:
+
+- **Name, description, price (EGP)** — price is what the customer pays
+  for the set, normally less than buying separately. Admin shows
+  "Bought separately", the **saving**, and **available quantity**
+  (limited by the perfume inside with the least stock — bundles have no
+  separate stock to manage).
+- **Perfumes inside this bundle** — add each perfume (variant) and
+  quantity, usually 1 each.
+- **Photo** — real set photo link, or empty for placeholder art.
+- **Active / Is test** — same meaning as perfumes.
+
+Good to know:
+
+- Bundle orders deduct every component from stock atomically — if one
+  perfume is short, the whole order is refused, never half-sold.
+- **Offers never discount bundles.** The bundle price is already the deal.
+- The shop banner "Save up to X EGP" is calculated from your real
+  bundles, so it is always honest.
+
+---
+
+## 8. Offers (automatic discounts)
+
+No coupon codes, ever. An offer applies by itself in the cart and at
+checkout when its conditions are met. The cheapest eligible perfume is
+the free one, one perfume is never discounted twice, and free delivery
+is calculated **after** offers.
+
+### Create an offer safely (the 2-minute routine)
+
+1. Dashboard → Offers card → click a preset, e.g. **Buy 2 Get 1 free**.
+   The form is pre-filled and **switched off**.
+2. Check the numbers and scope (below). Press **Save** (still off).
+3. In the shop, add perfumes to the cart and confirm the discount and
+   total match your hand calculation.
+4. Back in Admin → **All offers** → tick **Active** in the list → Save.
+   Now it is live. Untick Active to stop it instantly.
+
+### The three offer types
+
+| You want | Type | Numbers |
+|---|---|---|
+| Buy 2 Get 1 free | Buy X Get Y free | buy 2, get 1 |
+| Buy 2 Get 2 free | Buy X Get Y free | buy 2, get 2 |
+| 30% off when buying 2 | Percent off at quantity | buy 2, percent 30 |
+| Flat 40% sale | Flat percent sale | percent 40 |
+
+Any numbers work: Buy 3 Get 1, 25% at 3, flat 15%, and so on.
+
+### Scope — which perfumes
+
+- **All perfumes** — everything (bundles still excluded).
+- **Only selected perfumes** — pick them in the list.
+- **All except selected** — everything *except* the picked ones. Use
+  this to keep specific perfumes (e.g. a new launch) out of a sale.
+
+### Dates and priority
+
+- **Starts/ends** are optional. Outside the dates the offer does nothing
+  even if Active is ticked.
+- **Priority**: lower runs first. If two offers could discount the same
+  perfume, the first one wins and the second skips that perfume.
+  Example: flat 40% (priority 1) + Buy 2 Get 1 (priority 2) on 3
+  perfumes gives 40% off — not both.
+- The cart shows hints like "Add 1 more eligible perfume(s) for
+  Buy 2 Get 1" so customers can complete an offer.
+
+### Worked example (check your maths like this)
+
+Buy 2 Get 1 live; cart = 850 + 900 + 950 EGP perfumes.
+Cheapest (850) is free → subtotal after offers 1,850 → under the 2,000
+free-delivery threshold, so delivery 70 → **total 1,920 EGP**.
+
+---
+
+## 9. Orders (your daily work)
+
+![Orders list](assets/admin-orders.png)
+
+### The order lifecycle
+
+`Pending → Confirmed → Processing → Shipped → Delivered`
+(plus `Cancelled`, `Return requested → Returned`)
+
+1. **Pending** — new order. Phone/WhatsApp the customer to confirm the
+   address and Cash on Delivery total.
+2. **Confirmed** — customer confirmed. Tick orders in the list and use
+   the action **Mark confirmed**, or change Status in the list and Save.
+3. **Processing** — you are packing it.
+4. **Shipped** — handed to the courier (**Mark shipped**).
+5. **Delivered** — courier delivered and collected the cash
+   (**Mark delivered** also marks payment as Paid/collected).
+
+Rules Admin enforces for you:
+
+- Orders only move forward through sensible steps. You cannot jump
+  Pending → Delivered, and a delivered order cannot be cancelled.
+- **Cancelling restores stock automatically, exactly once** — whether
+  you use the Cancel action, the status dropdown in the list, or the
+  order page. Shipped orders cannot be cancelled; use a return instead.
+- **Return requested** (from Shipped/Delivered) → when the perfume is
+  physically back, **Returned** puts stock back.
+- Money fields (subtotal, discount, delivery, total) cannot be edited.
+  They are the snapshot of what the customer agreed to pay.
+- Orders cannot be created or (except by you, the owner) deleted in
+  Admin. They come from checkout so stock and totals are always right.
+
+### Finding orders
+
+Search by order code (`ANPU-XXXXXX`), customer name, phone or email.
+Filter by status/payment/governorate, or use the date links.
+Click an order to see items, address, delivery instructions and to add
+**internal notes** (customers never see these).
+
+### Export to Excel
+
+Tick orders → action **Export selected orders to CSV**. The file
+contains customer phone/address — treat it as private, never share it
+in group chats.
+
+### What customers see
+
+- Confirmation page with the order code (also saved on their device).
+- Tracking needs code + phone; it shows status, city and total — never
+  the street address.
+- Signed-in customers see their orders under Account.
+- Lost code recovery needs name + email + phone and reveals only
+  code/status/city.
+- Order confirmation email is sent **only after real email (SMTP) is
+  configured**; until then it is printed to the server log, not delivered
+  (see DEPLOYMENT.md).
+
+---
+
+## 10. Customers and reviews
+
+- **Customers** lists accounts (name, email, phone, role). Guest orders
+  are not accounts; find those under Orders.
+- **Reviews** only come from delivered orders — nobody can invent one,
+  and you cannot add one in Admin. New reviews wait unapproved:
+  dashboard → **Approve reviews**, read, tick **Approved** (or use the
+  approve action). Only approved reviews show on the product page.
+  Hide a review by unticking Approved instead of deleting it.
+
+---
+
+## 11. Store settings
+
+Dashboard → **Delivery, contact & announcement** (one page):
+
+- **Delivery fee / free-delivery threshold / estimate** — currently
+  70 EGP / 2,000 EGP / 2–5 business days, **not final**. Change them here
+  when the courier decision is made; the shop updates everywhere.
+  Free delivery is always calculated after offers.
+- **Contact email / phone / WhatsApp / Instagram** — enter the real
+  details before launch. Until then leave empty; the shop honestly says
+  contact details are being set up. WhatsApp format: full international
+  number, e.g. `+20 1xx xxx xxxx` (the shop builds the wa.me link).
+  Instagram: `@handle` or full profile link.
+- **Announcement** — optional one line at the top of the shop
+  (e.g. a real live offer). Empty = no bar. Keep it one line on phones.
+- **Card payment** — stays **off**. Admin refuses to switch it on until
+  Paymob is really connected, so the shop can never fake a card payment.
+
+---
+
+## 12. Common mistakes (and the fix)
+
+| Mistake | Fix |
+|---|---|
+| Offer live but discount looks wrong | Untick Active first, then check type/numbers/scope and re-test in the cart with hand maths (§8). |
+| Perfume not in shop | Active ticked on perfume **and** its variant? Stock above 0? Search the exact name. |
+| Price changed but cart shows old price | Cart prices are re-quoted from the server; refresh the shop page. Saved cart names/prices on a customer's phone update at quote/checkout — the server total is the truth. |
+| Edited stock to the wrong number | Just set the correct physical count in Update stock & prices. Stock history (Advanced) shows order/cancel movements. |
+| Cancelled the wrong order | Stock already went back. The customer must order again; you cannot un-cancel. Phone them and explain. |
+| Marked delivered too early | Payment shows Paid. There is no backwards step; add an internal note and handle the cash carefully. Prevention: confirm with the courier first. |
+| Deleted a perfume that had orders | Order history keeps its snapshot (name/price), so past orders stay readable. Re-add the perfume if it should sell again. |
+| Employee cannot see a section | That is their role working. Check EMPLOYEES-AND-ADMINS.md before widening access. |
+
+---
+
+## 13. Troubleshooting
+
+### Admin page looks plain/unstyled (no colours, plain links)
+
+Static files are not being served. Rebuild/restart:
+
+```bash
+cd ~/deep-website
 docker compose up -d --build
 ```
 
-Then open:
+Then hard-refresh the Admin page (Ctrl+Shift+R). This was fixed by
+serving Admin CSS through WhiteNoise; a rebuild re-collects it.
 
-- Shop: `http://localhost:3000`
-- Admin: `http://localhost:8000/admin/`
-- Backend health check: `http://localhost:8000/api/health/`
+### Shop sign-in says "Failed to fetch" (Brave browser)
 
-To load the test catalogue (20 test perfumes and 3 test bundles, test data
-only):
+Brave Shields can block the shop (port 3000) calling the backend
+(port 8000) on localhost. Click the Brave Shields (lion) icon in the
+address bar and turn Shields **down for localhost**, or use
+`http://127.0.0.1:3000` consistently for both shop and Admin.
+Customers on the real domain will not hit this.
 
-```bash
-docker compose run --rm backend python manage.py seed_test_catalogue
-```
+### Docker permission denied
 
-Do not seed test data into a live store. Test names, prices, and images
-must be replaced with real products, prices, and photos before launch.
+Log out/in once, or `newgrp docker`. Do not use `sudo docker` as a habit.
 
-To run the backend tests:
+### Forgot the owner (Admin) password
 
-```bash
-docker compose run --rm backend python manage.py test shop core
-```
-
-## Create your Admin account (first time only)
-
-Run this on the laptop, in the project folder:
+On the laptop terminal (you type the new password yourself; nobody else
+should ever know it):
 
 ```bash
 cd ~/deep-website
-docker compose run --rm backend python manage.py createsuperuser
+docker compose exec backend python manage.py changepassword youssef
 ```
 
-Django will ask for a username, an email address, and a password. Type the
-password yourself. It will not show on screen while you type; that is
-normal.
+Employee forgot theirs: Admin → Users → their name → password change
+link, or the same command with their username. See the employees guide.
 
-Notes:
+### Shop loads but no perfumes / "Could not reach the store"
 
-- Use an email address you control. Your Gmail plan was recorded earlier;
-  create the account when you say you are ready, not before.
-- A temporary test admin existed in the old Muse prototype only. It is to
-  be deleted and does not replace your own account.
-- The last owner cannot be demoted, so you cannot accidentally lock
-  everyone out. Still, be careful when editing users and roles.
-- After creating the account, sign in at `http://localhost:8000/admin/`
-  and check you can see Products, Bundles, Offers, Orders, and Store
-  Settings.
+```bash
+docker compose ps          # backend must be Up
+docker compose logs backend --tail=50
+curl http://localhost:8000/api/health/
+```
 
-## Add a perfume (product plus variant)
+Healthy answer: `{"status":"ok","database":true,...}`.
 
-A perfume needs two records: the product (the story) and a variant (the
-thing that is sold: size, price, stock). Launch is 50ml only, so each
-perfume has one variant.
+### Something else broke after an update
 
-1. In Admin, open Products and choose Add product.
-2. Fill in the real details only:
-   - Name (the ANPU product name; update later if the brand name changes).
-   - Inspired-by perfume name, if you use one.
-   - Gender collection: Men's, Women's, or Unisex. A Unisex perfume
-     appears in all three collections automatically. Do not create three
-     copies.
-   - Scent family. This controls the Shop by mood colour. Colour is by
-     scent family, not by Men's / Women's / Unisex.
-   - Quote, plain-language description, and notes (top, heart, base) —
-     only what is true and tested. Do not invent longevity or strength
-     claims.
-   - Images: bottle, notes flat-lay, and box-in-hand for scale, when you
-     have real photos. Keep one consistent template: same cap, label,
-     scale, and background for every perfume. Until then, placeholders
-     stay marked as test.
-   - Active: on only when the perfume is ready to sell. Test products stay
-     marked as test (`is_test`) and must not go live.
-3. Save the product.
-4. Open Product Variants and choose Add product variant.
-5. Fill in:
-   - Product: the perfume you just created.
-   - Stock keeping unit (SKU): your own short code for this bottle.
-   - Size: 50 (millilitres) for launch.
-   - Price in Egyptian pounds (EGP).
-   - Compare-at price only if there is a real higher price to compare
-     against. Never invent a fake "was" price.
-   - Stock: the real number of bottles you have.
-   - Active: on.
-6. Save, then check the shop: the perfume shows in the Perfumes tab, in
-   the right collections, with the right mood colour, price, and Add
-   button. Search for it by its DEEP name and by its inspired-by name.
-   Both should find it.
+```bash
+docker compose logs -f --tail=100
+docker compose exec backend python manage.py test   # 60+ checks, ~30s
+```
 
-Stock shown to customers: only when low or gone. Sold out must be clear,
-with Add disabled honestly.
-
-## Add a bundle
-
-A bundle is made of existing perfume variants. How many bundles can be
-sold is worked out from component stock, so you do not set bundle stock by
-hand.
-
-1. Make sure every perfume in the bundle already exists as a product with
-   an active variant and real stock.
-2. In Admin, open Bundles and choose Add bundle.
-3. Fill in the bundle name, description (short and honest), price in EGP,
-   and image when you have a real one.
-4. Add the bundle items: each component variant and its quantity.
-5. Check the saving shown against buying the perfumes separately. The
-   prototype banner said "saving up to 650 EGP"; that number must match
-   your real prices before launch, or the wording must change.
-6. Set Active on only when ready. Test bundles stay marked as test.
-7. Check the shop: the bundle appears in the Bundles tab (not mixed into
-   Perfumes), bundle search finds it by its own name and by a perfume
-   inside it, and adding the bundle plus its own perfume cannot oversell
-   stock.
-
-Remember: offers do not apply to bundles. Bundles are excluded from
-automatic offers by design.
-
-## Add an offer
-
-Offers apply automatically. The customer types no code. No offer is live
-yet; creating and testing a first offer end to end is still on the list.
-
-1. In Admin, open Offers and choose Add offer.
-2. Give it a clear name, for example "Buy 2 Get 1" or "40% sale".
-3. Choose the offer type:
-   - Buy X Get Y, for example Buy 2 Get 1 or Buy 2 Get 2. The cheapest
-     eligible perfume is free.
-   - Percentage off at a quantity, for example 30% off when buying
-     2 perfumes.
-   - Flat percentage sale, for example a straight 40% off.
-4. Choose the scope:
-   - All perfumes.
-   - Only selected perfumes.
-   - All except selected perfumes. Use this to set specific perfumes out
-     of a sale.
-5. Set the numbers for the offer type, the start and end dates, and the
-   priority. If two offers could apply, priority decides the order. One
-   perfume is never double-discounted.
-6. Set Active on to make it live. Set Active off to stop it.
-7. Test it in the shop before telling anyone: add perfumes to the cart,
-   check the cheapest eligible perfume is free (for Buy X Get Y), check
-   excluded perfumes are not discounted, check bundles are not discounted,
-   and check free delivery is calculated after the offer. The order total
-   must match a hand calculation.
-
-Important delivery note: free delivery is calculated after offers. At the
-test prices, Buy 2 Get 1 by itself did not unlock free delivery. Check
-this again with real prices before advertising either offer.
-
-## Process orders
-
-1. In Admin, open Orders. Search by order code, customer name, or phone
-   number.
-2. Open the order and check: items and quantities, bundle contents, offer
-   savings, delivery fee, total, customer name, phone number, governorate,
-   city or area, and address.
-3. Confirm the order with the customer if that is your process, for
-   example by phone or WhatsApp once your real number is set. Cash on
-   Delivery means the customer pays cash to the courier on arrival, so a
-   confirmation step helps avoid fake or mistaken orders.
-4. Update the order status as it moves: for example confirmed, shipped,
-   delivered. Keep payment status separate from order status. Mark payment
-   as paid only when the cash is actually collected and returned to you.
-5. If an order is cancelled, cancel it in Admin so stock is restored.
-   A delivered order cannot be cancelled.
-6. If a customer asks to cancel or return, follow your published policy
-   and record what happened on the order. Do not delete orders to hide
-   mistakes; the history matters for stock and money.
-7. Watch low-stock alerts and the Inventory Movements list if stock looks
-   wrong. Stock changes from orders, cancellations, and manual edits
-   should all be traceable.
-
-Customer-facing rules to remember when helping a customer:
-
-- Tracking needs both the order code and the checkout phone number. Never
-  give order details to someone who only has a phone number.
-- Lost-code recovery needs matching name, email, and phone, and reveals
-  only the code, status, and city or governorate, never the street
-  address.
-- A guest's past orders show in the guest's own browser. On a new device,
-  the customer needs the order code plus phone, or sign-in.
-
-## Reviews
-
-- Only customers with a delivered order can review.
-- New reviews start unapproved. In Admin, open Reviews, read each one, and
-  approve only real, acceptable reviews.
-- Never invent reviews, ratings, or review counts. Star ratings on cards
-  come only from real delivered-order reviews.
-
-## Store settings
-
-In Admin, open Store Settings. This is where delivery and contact details
-live, so they can be changed without editing code.
-
-- Delivery fee: currently 70 EGP. This figure is unconfirmed. Do not
-  change it until you have chosen the delivery method and fee option (see
-  `DECISIONS.md`). A nationwide courier may cost more than 70 EGP per
-  order, so charging 70 EGP could mean you pay the difference.
-- Free delivery threshold: currently free over 2,000 EGP, calculated after
-  offers. Confirm this with real prices.
-- Delivery estimate: currently 2–5 business days. Only promise what your
-  delivery method can really do.
-- Contact details: real WhatsApp number, Instagram, and contact email are
-  still empty. Add your real details here before launch. Until then, the
-  Contact page says honestly that details are not set. Never invent them.
-- After changing settings, check the shop, cart, and checkout: delivery
-  fee, free-delivery progress bar, totals, footer, sidebar, and Contact
-  page must all agree.
-
-## Collections
-
-Collections are Men's, Women's, and Unisex, spelled with apostrophes.
-Keep navigation as All Products, Bundles, and Collection: Men's, Women's,
-Unisex. Do not add standalone Male / Female / Unisex entries; they
-duplicate Collections and were removed for that reason.
-
-## Before you call anything "done"
-
-- Check it on your phone, one-handed, in sunlight, on mobile data if
-  possible.
-- Check the first phone screen shows perfumes with prices and Add buttons
-  without scrolling past controls.
-- Check nothing overlaps, no text is cut off, and the page does not scroll
-  sideways.
-- Check Back from a perfume returns to the exact place in the shop.
-- Place a test Cash on Delivery order, track it with code plus phone,
-  confirm a wrong phone reveals nothing, then clean the test order up.
-
-## Troubleshooting
-
-### Admin page looks plain / unstyled (no colours, plain links)
-That means Django Admin static files (CSS) are not being served. Fixed
-2026-12-15: WhiteNoise now serves `/static/` under gunicorn, and
-`collectstatic` runs in the Docker build and on container start. If it
-ever looks plain again, hard-refresh (Ctrl+Shift+R), then check
-`curl -I http://localhost:8000/static/admin/css/base.css` returns
-`200` with `text/css`. Rebuild with `docker compose up -d --build backend`
-if it does not.
-
-### Shop sign-in says "Failed to fetch" (Brave)
-The shop (port 3000) talks to the backend (port 8000). Verified
-2026-12-15: login works from both `http://localhost:3000` and
-`http://127.0.0.1:3000` origins, and Brave headless loads shop products
-from the backend. If your normal Brave window still says "Failed to
-fetch", the request is being blocked in that browser profile before it
-reaches the backend. Try, in order:
-1. Open `http://localhost:3000/account` exactly (not an old tab) and
-   hard-refresh with Ctrl+Shift+R.
-2. Click the Brave Shields (lion) icon in the address bar for
-   `localhost:3000` and turn Shields down for this site, then retry.
-   Shields can block local cross-port requests in some profiles.
-3. Check `http://localhost:8000/api/health/` opens in the same browser.
-   If that fails too, the backend is down: `docker compose up -d`.
-Do not mix addresses: use `localhost` for both shop and Admin, or
-`127.0.0.1` for both. Both are allowed, but consistency avoids confusion.
+If tests fail, do not deploy. Note the failing test name when asking
+for help — it points at the broken rule.

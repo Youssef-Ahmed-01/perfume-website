@@ -102,14 +102,18 @@ Phone testing on the same Wi-Fi: open http://192.168.1.10:3000
 or via Tailscale http://100.107.37.11:3000. Local only — not public.
 
 ## Status
-Step 4 (2026-12-14): shop front end built against the real API and
-verified (build, screenshots, test order cleaned up, backend tests).
-Step 3: data model + Django Admin + core API built and tested.
+2026-12-15 QA + deploy-readiness pass: full test suite green (61 tests),
+live end-to-end checks (offers maths, guest/signed-in Cash on Delivery
+orders, stock, tracking privacy, auth, employee roles), mobile/desktop
+screenshots, easy Admin dashboard with role groups (Manager / Order /
+Inventory / Content; owner = the single superuser), production compose
++ Caddy HTTPS config, backup/restore tested. See docs/DEPLOYMENT.md,
+docs/ADMIN-GUIDE.md, docs/EMPLOYEES-AND-ADMINS.md, docs/PERFORMANCE.md.
 Catalogue in the database is the seeded TEST set (20 perfumes, 3 bundles,
 marked `is_test`) — replace with real products, prices and photos before
 launch. No live offers, no real contact details, delivery figures in
 StoreSettings (70 EGP / free over 2,000 EGP / 2-5 days) are configurable
-defaults, not final until confirmed. Next: custom Admin dashboard in Next.js + customer auth endpoints.
+defaults, not final until confirmed. Not deployed yet.
 Design: Warm Ivory #F3EEDF / Charcoal #252722, colour by scent family
 (not gender), no coupon codes, offers automatic from Admin.
 
@@ -117,6 +121,8 @@ Design: Warm Ivory #F3EEDF / Charcoal #252722, colour by scent family
 - [Diff audit vs prototype](docs/DIFF-AUDIT.md)
 - [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Admin guide](docs/ADMIN-GUIDE.md)
 - [Launch checklist](docs/LAUNCH-CHECKLIST.md) · [Decisions](docs/DECISIONS.md)
+- [Deployment](docs/DEPLOYMENT.md) · [Employees & admins](docs/EMPLOYEES-AND-ADMINS.md) · [Performance](docs/PERFORMANCE.md)
+- Production: `docker-compose.prod.yml` + `Caddyfile` (see Deployment). Backups: `scripts/backup.sh` / `scripts/restore.sh`.
 - Brand identity lives in `frontend/src/lib/brand.ts` (one place to rename).
 - Customer accounts: register/login/forgot-password at `/account` (email is console-stub until SMTP env vars are set — see `.env.example`).
-- Launch Admin is Django Admin (custom dashboard deferred for speed — see docs/DECISIONS.md).
+- Launch Admin is the customised Django Admin dashboard (cards, offer presets, role groups) — see docs/ADMIN-GUIDE.md.

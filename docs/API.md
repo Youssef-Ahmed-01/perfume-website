@@ -110,16 +110,20 @@ phone number, or signing in.
 
 ## Admin-only write endpoints
 
-Staff users only. Customers must never reach these, and Admin is never
-linked from the public shop.
+Writes require the matching Django model permission, so employee role
+groups are enforced on the API too (Manager/Content can edit catalogue,
+Order/Inventory staff cannot; offers are Manager/owner only). A staff
+login alone is not enough. Customers must never reach these, and the
+Admin link is shown in the shop only to signed-in staff. Lists are
+paginated 12/page; `?page_size=` up to 100 is accepted.
 
 | Method | Path | Purpose |
 |---|---|---|
 | POST / PUT / PATCH / DELETE | `collections/`, `products/`, `bundles/`, `offers/` and their detail routes | Create, edit, and delete catalogue and offer records through the API. |
 
-For launch, day-to-day management is done in Django Admin, not through
-these endpoints. The custom Next.js Admin dashboard is deferred for speed.
-See `ADMIN-GUIDE.md`.
+For launch, day-to-day management is done in the ANPU Admin dashboard,
+not through these endpoints. See `ADMIN-GUIDE.md` and
+`EMPLOYEES-AND-ADMINS.md`.
 
 ## Where the routes are defined
 
@@ -131,17 +135,11 @@ See `ADMIN-GUIDE.md`.
   `reviews`, plus the explicit paths `settings/`, `cart/quote/`,
   `checkout/`, `orders/track/`, and `orders/recover-code/`.
 
-## Not verified in this draft
+## Verified
 
-- Exact request and response field names and shapes for each endpoint
-  (serializers and views were not read for this draft).
-- Exact authentication method for signed-in and staff requests, because
-  customer authentication is still being added.
-- Error response format and status codes.
-- Whether every standard router detail route (for example
-  `bundles/<slug>/` or wishlist delete) is enabled or restricted in the
-  view sets.
-- Rate limiting, if any.
-
-Confirm these in `backend/shop/views.py` and `backend/shop/serializers.py`
-before building anything new against this API.
+Endpoints, auth (DRF token), permissions, pagination and error shapes
+were verified live on 2026-12-15 (backend test suite + end-to-end API
+checks: search/filter/sort/pagination, offers quote, checkout,
+idempotency, tracking privacy, lost-code, register/login/logout/forgot,
+role write enforcement). Health: `GET /api/health/` returns 200 when
+the database is reachable, 503 when degraded.
