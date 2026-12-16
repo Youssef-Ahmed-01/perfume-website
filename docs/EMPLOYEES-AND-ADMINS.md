@@ -26,8 +26,8 @@ Notes:
 - Groups are defined in code (`backend/shop/roles.py`) and refreshed by
   `python manage.py setup_roles`, which runs automatically on every
   start/deploy. It never creates accounts and never touches yours.
-  If someone edits a group by hand in Admin, the next restart resets it
-  to the table above — that is intentional.
+  In Admin, **Role groups** is view-only (it explains what each role
+  can do); changing a role means changing the code, on purpose.
 - Technical areas (stock history, saved addresses, wishlists, API
   tokens) are hidden from the Admin home for non-owners. API tokens are
   not shown in Admin at all.

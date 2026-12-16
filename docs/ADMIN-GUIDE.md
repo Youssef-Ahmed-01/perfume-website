@@ -91,8 +91,12 @@ role can use:
 
 Warnings appear at the top when something needs you before launch
 (missing contact details, test catalogue). **Advanced** at the bottom
-(stock history, audit log, saved addresses, wishlists) is technical —
-you rarely need it, and employees mostly cannot see it.
+(searches with no results, stock history, audit log, saved addresses,
+wishlists) is technical — you rarely need it, and employees mostly
+cannot see it. There is no technical sidebar: the dashboard cards are
+the menu, and **Home** (top left) always brings you back to them.
+"Searches with no results" shows what shoppers typed and did not find —
+useful when deciding which inspired-by names to add.
 
 Every list page works the same way: **search box** at the top, **filters**
 on the right, tick boxes on the left for bulk actions, and some columns
@@ -317,8 +321,10 @@ in group chats.
 
 ## 10. Customers and reviews
 
-- **Customers** lists accounts (name, email, phone, role). Guest orders
-  are not accounts; find those under Orders.
+- **Customers** lists shopper accounts (name, email, phone). You and
+  your employees are not listed there — people with Admin logins are
+  under **Team → All users**. Guest orders are not accounts; find those
+  under Orders.
 - **Reviews** only come from delivered orders — nobody can invent one,
   and you cannot add one in Admin. New reviews wait unapproved:
   dashboard → **Approve reviews**, read, tick **Approved** (or use the

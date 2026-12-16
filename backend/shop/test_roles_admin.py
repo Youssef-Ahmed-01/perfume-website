@@ -293,3 +293,77 @@ class AdminDashboardTests(TestCase):
             conn.cursor.side_effect = Exception("db down")
             response = APIClient().get("/api/health/")
         self.assertEqual(response.status_code, 503)
+
+
+class AdminSimplicityTests(TestCase):
+    """2026-12-16 Admin audit vs prototype: simple like the shop."""
+
+    def setUp(self):
+        StoreSettings.load()
+        sync_roles()
+        self.product, self.variant = make_product()
+        self.owner = make_staff("simpleowner", superuser=True)
+        self.inventory = make_staff("simpleinv", "ANPU Inventory Staff")
+
+    def test_offer_preset_really_starts_switched_off(self):
+        self.client.force_login(self.owner)
+        for preset in (
+                "name=Buy+2+Get+1&offer_type=buy_x_get_y"
+                "&buy_quantity=2&get_quantity=1&scope=all&active=0",
+                "name=40%25+sale&offer_type=flat_percent&percent=40"
+                "&scope=all&active=0"):
+            response = self.client.get(f"/admin/shop/offer/add/?{preset}")
+            self.assertEqual(response.status_code, 200)
+            body = response.content.decode()
+            self.assertNotIn('id="id_active" checked', body)
+            self.assertIn('id="id_active"', body)
+
+    def test_dashboard_has_no_technical_sidebar_and_links_search_logs(self):
+        self.client.force_login(self.owner)
+        body = self.client.get("/admin/").content.decode()
+        self.assertNotIn("Start typing to filter", body)
+        self.assertNotIn("AUTHENTICATION AND AUTHORIZATION", body)
+        self.assertIn("Searches with no results", body)
+        self.assertIn("/admin/shop/searchlog/", body)
+
+    def test_stock_list_price_and_stock_editable_inline(self):
+        self.client.force_login(self.owner)
+        body = self.client.get(
+            "/admin/shop/productvariant/").content.decode()
+        self.assertIn('name="form-0-price"', body)
+        self.assertIn('name="form-0-stock"', body)
+        self.assertIn("Stock &amp; prices", body)
+
+    def test_inventory_staff_cannot_edit_price_in_stock_list(self):
+        self.client.force_login(self.inventory)
+        body = self.client.get(
+            "/admin/shop/productvariant/").content.decode()
+        self.assertIn('name="form-0-stock"', body)
+        # price input is present but disabled for inventory staff
+        price_input = body.split('name="form-0-price"', 1)[1][:200]
+        self.assertIn("disabled", price_input)
+
+    def test_customers_list_excludes_staff_and_owner(self):
+        self.client.force_login(self.owner)
+        body = self.client.get(
+            "/admin/shop/customerprofile/").content.decode()
+        self.assertIn("0 Customers", body)
+
+    def test_order_page_hides_technical_fields(self):
+        order, _ = services.create_order(checkout(
+            [{"type": "variant", "id": self.variant.id, "quantity": 1}]))
+        self.client.force_login(self.owner)
+        body = self.client.get(
+            f"/admin/shop/order/{order.id}/change/").content.decode()
+        self.assertNotIn("Idempotency", body)
+        self.assertNotIn("Offer snapshot", body)
+        self.assertNotIn("Bundle contents snapshot", body)
+        self.assertIn(order.code, body)
+
+    def test_add_employee_page_is_plain(self):
+        self.client.force_login(self.owner)
+        response = self.client.get("/admin/auth/user/add/")
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        self.assertNotIn("LDAP", body)
+        self.assertNotIn("Password-based authentication", body)

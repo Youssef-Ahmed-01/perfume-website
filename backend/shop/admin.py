@@ -14,6 +14,8 @@ from django import forms
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import GroupAdmin, UserAdmin
+from django.contrib.auth.forms import AdminUserCreationForm
+from django.db import models
 from django.contrib.auth.models import Group
 from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse
@@ -45,7 +47,38 @@ class TechnicalModelAdmin(admin.ModelAdmin):
         return request.user.is_superuser
 
 
+class PlainLabelsMixin:
+    """Plain-English field labels (e.g. "Name (Arabic)", not "Name ar")
+    without changing model fields or needing a migration."""
+
+    anpu_labels = {}
+    anpu_help_texts = {}
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        for name, label in self.anpu_labels.items():
+            if name in form.base_fields:
+                form.base_fields[name].label = label
+        for name, text in self.anpu_help_texts.items():
+            if name in form.base_fields:
+                form.base_fields[name].help_text = text
+        return form
+
+
+def _money(value):
+    """920.00 -> "920", 920.50 -> "920.50" (EGP amounts read plainly)."""
+    text = f"{value:.2f}"
+    return text[:-3] if text.endswith(".00") else text
+
+
 # ------------------------------------------------------------------ users
+class AnpuUserCreationForm(AdminUserCreationForm):
+    """Add-employee form without Django's technical
+    "Password-based authentication / LDAP" choice."""
+
+    usable_password = None
+
+
 class ProfileInline(admin.StackedInline):
     model = CustomerProfile
     extra = 0
@@ -56,13 +89,31 @@ class ProfileInline(admin.StackedInline):
 
 
 @admin.register(User, site=site)
-class AnpuUserAdmin(UserAdmin):
+class AnpuUserAdmin(PlainLabelsMixin, UserAdmin):
+    anpu_title = "Team (users)"
+    add_form = AnpuUserCreationForm
+    add_fieldsets = [
+        (None, {"classes": ["wide"],
+                "fields": ["username", "password1", "password2"]}),
+    ]
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
+    formfield_overrides = {
+        models.ManyToManyField: {"widget": forms.CheckboxSelectMultiple},
+    }
+    anpu_help_texts = {
+        "is_active": "Untick to switch a person off without deleting them.",
+        "is_staff": "Ticked = this person can sign in to Admin.",
+        "is_superuser": "Owner only (Youssef). Never tick for an employee.",
+        "groups": "Pick ONE ANPU role group for an employee.",
+        "user_permissions": "Leave empty — the role group already has the "
+                            "right permissions.",
+    }
     """People who can sign in. Employees: tick Staff, do NOT tick
     Superuser, add ONE ANPU group. Superuser is Youssef (owner) only.
     See docs/EMPLOYEES-AND-ADMINS.md."""
 
-    list_display = ["username", "email", "first_name", "is_staff",
-                    "is_superuser", "is_active", "group_names"]
+    list_display = ["username", "email", "group_names", "staff_display",
+                    "owner_display", "active_display"]
     list_filter = ["is_staff", "is_superuser", "is_active", "groups"]
     search_fields = ["username", "email", "first_name", "last_name"]
     inlines = [ProfileInline]
@@ -73,15 +124,20 @@ class AnpuUserAdmin(UserAdmin):
                                     "their first name."}),
         ("Personal info", {"fields": ["first_name", "last_name", "email"]}),
         ("Employee access", {
-            "fields": ["is_active", "is_staff", "is_superuser", "groups",
-                       "user_permissions"],
+            "fields": ["is_active", "is_staff", "is_superuser", "groups"],
             "description": "Employee = Active + Staff ticked, Superuser NOT "
                            "ticked, and ONE ANPU group (Manager / Order / "
                            "Inventory / Content). Superuser is the owner "
                            "(Youssef) only — it can do and see everything. "
-                           "Leave individual permissions empty; the group "
-                           "already contains the right ones. Untick Active "
-                           "to switch a person off without deleting them.",
+                           "Untick Active to switch a person off without "
+                           "deleting them.",
+        }),
+        ("Advanced individual permissions (leave empty)", {
+            "fields": ["user_permissions"],
+            "classes": ["collapse"],
+            "description": "The role group already contains the right "
+                           "permissions. Only touch this if you know "
+                           "exactly why.",
         }),
         ("Important dates", {"fields": ["last_login", "date_joined"]}),
     ]
@@ -90,31 +146,102 @@ class AnpuUserAdmin(UserAdmin):
     def group_names(self, obj):
         return ", ".join(obj.groups.values_list("name", flat=True)) or "—"
 
+    @admin.display(description="Staff (Admin login)", boolean=True)
+    def staff_display(self, obj):
+        return obj.is_staff
+
+    @admin.display(description="Owner", boolean=True)
+    def owner_display(self, obj):
+        return obj.is_superuser
+
+    @admin.display(description="Active", boolean=True)
+    def active_display(self, obj):
+        return obj.is_active
+
+    def get_inline_instances(self, request, obj=None):
+        # The profile is filled in after the login exists
+        # (Save and continue editing), not on the add page.
+        if obj is None:
+            return []
+        return super().get_inline_instances(request, obj)
+
 
 @admin.register(Group, site=site)
 class AnpuGroupAdmin(GroupAdmin):
-    """Role groups. Normally you never edit these by hand — run
-    `python manage.py setup_roles` to reset them to the ANPU defaults."""
+    """Role groups are fixed in code (shop/roles.py) and refreshed on
+    every start, so they are view-only here. To change what a role can
+    do, the code changes — see docs/EMPLOYEES-AND-ADMINS.md."""
+
+    anpu_title = "Role groups"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
+    list_display = ["name", "what_they_can_do"]
+    fields = ["name"]
+    readonly_fields = ["name"]
+
+    ROLE_SUMMARY = {
+        "ANPU Manager": "Runs the store: perfumes, offers, orders, "
+                        "settings, reviews. Cannot manage users.",
+        "ANPU Order Staff": "Orders only: confirm, ship, deliver, cancel, "
+                            "export. Cannot edit prices or offers.",
+        "ANPU Inventory Staff": "Stock counts only. Cannot see orders or "
+                                "change prices.",
+        "ANPU Content Staff": "Perfume pages, bundles and reviews. "
+                              "Cannot see orders, offers or settings.",
+    }
+
+    @admin.display(description="What this role can do")
+    def what_they_can_do(self, obj):
+        return self.ROLE_SUMMARY.get(obj.name, "—")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 # ------------------------------------------------------------------ catalogue
 class VariantInline(admin.TabularInline):
     model = ProductVariant
     extra = 1
+
+    def get_extra(self, request, obj=None, **kwargs):
+        # One empty row when adding a perfume; none when editing
+        # (launch is 50ml only, "Add another" is still there).
+        return 1 if obj is None else 0
     fields = ["sku", "size_ml", "price", "compare_at_price", "stock", "active"]
     verbose_name = "Size, price & stock"
     verbose_name_plural = "Size, price & stock (launch is 50ml only)"
 
 
 @admin.register(Product, site=site)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(PlainLabelsMixin, admin.ModelAdmin):
+    anpu_title = "Perfumes"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
+    formfield_overrides = {
+        models.ManyToManyField: {"widget": forms.CheckboxSelectMultiple},
+    }
+    anpu_labels = {
+        "slug": "Web address (slug)",
+        "name_ar": "Name (Arabic)",
+        "quote_ar": "Quote (Arabic)",
+        "description_ar": "Description (Arabic)",
+        "notes_top_ar": "Top notes (Arabic)",
+        "notes_heart_ar": "Heart notes (Arabic)",
+        "notes_base_ar": "Base notes (Arabic)",
+        "image_url": "Bottle photo link",
+        "image_notes_url": "Notes photo link",
+        "image_box_url": "Box photo link",
+    }
     list_display = ["name", "gender", "scent_family", "inspired_by",
                     "sort_order", "active", "is_test"]
     list_editable = ["sort_order", "active"]
     list_filter = ["gender", "scent_family", "active", "is_test"]
     search_fields = ["name", "name_ar", "inspired_by", "slug"]
     prepopulated_fields = {"slug": ("name",)}
-    filter_horizontal = ["collections"]
     inlines = [VariantInline]
     list_per_page = 50
     fieldsets = [
@@ -148,19 +275,37 @@ class ProductAdmin(admin.ModelAdmin):
 
 @admin.register(ProductVariant, site=site)
 class VariantAdmin(admin.ModelAdmin):
-    list_display = ["product", "size_ml", "sku", "price", "compare_at_price",
-                    "stock", "active"]
-    list_filter = ["active", "size_ml"]
+    """Stock & prices list. Price, stock and Active are editable right
+    in the list (then press Save). Inventory staff may only change the
+    stock count — price/Active are disabled for them in the list form
+    and read-only on the detail page."""
+
+    anpu_title = "Stock & prices"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
+    # Stock first so it is visible on a phone without scrolling.
+    list_display = ["perfume_name", "stock", "price", "active",
+                    "size_ml", "sku", "compare_at_price"]
+    list_editable = ["price", "stock", "active"]
+    list_filter = ["active"]
     search_fields = ["sku", "product__name"]
     list_per_page = 50
     ordering = ["product__name", "size_ml"]
 
-    def get_list_editable(self, request):
-        # Inventory staff update stock counts, not prices.
-        if _is_manager_or_owner(request.user) or \
-                "ANPU Content Staff" in _groups(request.user):
-            return ["price", "stock", "active"]
-        return ["stock"]
+    @admin.display(description="Perfume", ordering="product__name")
+    def perfume_name(self, obj):
+        return obj.product.name
+
+    def has_add_permission(self, request):
+        # Sizes are added on the perfume page, not standalone.
+        return False
+
+    def get_changelist_formset(self, request, **kwargs):
+        formset = super().get_changelist_formset(request, **kwargs)
+        if not (_is_manager_or_owner(request.user)
+                or "ANPU Content Staff" in _groups(request.user)):
+            for field in ("price", "active"):
+                formset.form.base_fields[field].disabled = True
+        return formset
 
     def get_readonly_fields(self, request, obj=None):
         if _is_manager_or_owner(request.user) or \
@@ -170,24 +315,46 @@ class VariantAdmin(admin.ModelAdmin):
 
 
 @admin.register(Collection, site=site)
-class CollectionAdmin(admin.ModelAdmin):
-    list_display = ["name", "name_ar", "slug", "sort_order", "active"]
+class CollectionAdmin(PlainLabelsMixin, admin.ModelAdmin):
+    anpu_title = "Collections"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
+    anpu_labels = {"name_ar": "Name (Arabic)",
+                   "slug": "Web address (slug)"}
+    list_display = ["name", "name_ar_display", "slug", "sort_order",
+                    "active"]
     list_editable = ["sort_order", "active"]
     prepopulated_fields = {"slug": ("name",)}
+
+    @admin.display(description="Name (Arabic)")
+    def name_ar_display(self, obj):
+        return obj.name_ar
 
 
 class BundleItemInline(admin.TabularInline):
     model = BundleItem
     extra = 1
+
+    def get_extra(self, request, obj=None, **kwargs):
+        return 3 if obj is None else 0
     autocomplete_fields = ["variant"]
     verbose_name = "Perfume in this bundle"
     verbose_name_plural = "Perfumes inside this bundle"
 
 
 @admin.register(Bundle, site=site)
-class BundleAdmin(admin.ModelAdmin):
-    list_display = ["name", "price", "components_total_display", "saving",
-                    "available_quantity", "active", "is_test"]
+class BundleAdmin(PlainLabelsMixin, admin.ModelAdmin):
+    anpu_title = "Bundles"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
+    anpu_labels = {
+        "name_ar": "Name (Arabic)",
+        "description_ar": "Description (Arabic)",
+        "slug": "Web address (slug)",
+        "price": "Bundle price (EGP)",
+        "image_url": "Bundle photo link",
+    }
+    list_display = ["name", "price_display", "components_total_display",
+                    "saving_display", "available_quantity", "active",
+                    "is_test"]
     list_editable = ["active"]
     list_filter = ["active", "is_test"]
     search_fields = ["name", "name_ar"]
@@ -207,15 +374,35 @@ class BundleAdmin(admin.ModelAdmin):
                                   "photo exists."}),
     ]
 
-    @admin.display(description="Bought separately")
+    @admin.display(description="Price (EGP)", ordering="price")
+    def price_display(self, obj):
+        return _money(obj.price)
+
+    @admin.display(description="Bought separately (EGP)")
     def components_total_display(self, obj):
-        return obj.components_total
+        return _money(obj.components_total)
+
+    @admin.display(description="Saving (EGP)")
+    def saving_display(self, obj):
+        return _money(obj.saving)
 
 
 class OfferForm(forms.ModelForm):
     class Meta:
         model = Offer
         fields = "__all__"
+        labels = {
+            "name_ar": "Name (Arabic)",
+            "active": "Active (live in the shop)",
+            "starts_at": "Starts (optional)",
+            "ends_at": "Ends (optional)",
+            "buy_quantity": "Buy quantity",
+            "get_quantity": "Get free quantity",
+            "percent": "Percent (%)",
+            "scope": "Which perfumes",
+            "products": "Perfumes (only for the selected/except scopes)",
+        }
+        widgets = {"products": forms.CheckboxSelectMultiple}
 
     def clean(self):
         cleaned = super().clean()
@@ -232,13 +419,23 @@ class OfferForm(forms.ModelForm):
 
 @admin.register(Offer, site=site)
 class OfferAdmin(admin.ModelAdmin):
+    anpu_title = "Offers"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
     form = OfferForm
+
+    def get_changeform_initial_data(self, request):
+        # Preset links pre-fill the form switched OFF (?active=0).
+        # Django would treat the string "0" as truthy and tick Active,
+        # so parse it properly: a new offer never starts live.
+        initial = super().get_changeform_initial_data(request)
+        initial["active"] = str(initial.get("active", "")).lower() in (
+            "1", "true", "yes", "on")
+        return initial
     list_display = ["name", "offer_type", "scope", "active", "priority",
                     "starts_at", "ends_at"]
     list_editable = ["active", "priority"]
     list_filter = ["offer_type", "scope", "active"]
     search_fields = ["name"]
-    filter_horizontal = ["products"]
     fieldsets = [
         ("Offer", {"fields": ["name", "name_ar", "offer_type", "active", "priority",
                               "starts_at", "ends_at"],
@@ -267,7 +464,7 @@ class OrderItemInline(admin.TabularInline):
     extra = 0
     can_delete = False
     readonly_fields = ["product_name", "sku", "size_ml", "unit_price",
-                       "quantity", "line_total", "bundle_contents_snapshot"]
+                       "quantity", "line_total"]
     fields = readonly_fields
 
     def has_add_permission(self, request, obj=None):
@@ -276,20 +473,23 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order, site=site)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ["code", "status", "payment_status", "customer_name",
-                    "phone", "city", "governorate", "total", "created_at"]
+    anpu_title = "Orders"
+    # Total early so it is visible on a phone without scrolling.
+    list_display = ["code", "status", "total_display", "phone",
+                    "customer_name", "city", "governorate",
+                    "payment_status", "created_at"]
     list_editable = ["status"]
-    list_filter = ["status", "payment_method", "payment_status", "governorate"]
+    list_filter = ["status", "payment_status", "governorate"]
     search_fields = ["code", "customer_name", "phone", "email"]
-    date_hierarchy = "created_at"
     list_per_page = 50
     inlines = [OrderItemInline]
     actions = ["mark_confirmed", "mark_shipped", "mark_delivered",
                "mark_cancelled", "export_csv"]
-    readonly_fields = ["code", "payment_method", "subtotal_before_offers",
-                       "offer_discount", "offer_snapshot", "delivery_fee",
-                       "total", "idempotency_key", "stock_restored",
-                       "created_at", "updated_at"]
+    # Technical fields (idempotency key, offer snapshot JSON, stock
+    # flag) are never shown in Admin.
+    readonly_fields = ["code", "customer", "payment_method",
+                       "subtotal_before_offers", "offer_discount",
+                       "delivery_fee", "total", "created_at", "updated_at"]
     fieldsets = [
         ("Status & payment", {
             "fields": ["code", "status", "payment_method", "payment_status"],
@@ -302,10 +502,10 @@ class OrderAdmin(admin.ModelAdmin):
                                  "delivery_instructions"]}),
         ("Money (automatic, cannot be edited)", {
             "fields": ["subtotal_before_offers", "offer_discount",
-                       "offer_snapshot", "delivery_fee", "total"]}),
-        ("Internal", {"fields": ["internal_notes", "stock_restored",
-                                 "idempotency_key", "created_at", "updated_at"],
-                      "classes": ["collapse"]}),
+                       "delivery_fee", "total"]}),
+        ("Internal notes", {"fields": ["internal_notes", "created_at",
+                                       "updated_at"],
+                            "classes": ["collapse"]}),
     ]
 
     def has_add_permission(self, request):
@@ -320,10 +520,20 @@ class OrderAdmin(admin.ModelAdmin):
         if not _is_manager_or_owner(request.user):
             # Order staff change status + internal notes only; customer
             # details and money stay read-only so nothing is mistyped.
-            readonly += ["customer", "customer_name", "phone", "email",
+            readonly += ["customer_name", "phone", "email",
                          "governorate", "city", "address_line",
                          "delivery_instructions", "payment_status"]
         return readonly
+
+    @admin.display(description="Total (EGP)", ordering="total")
+    def total_display(self, obj):
+        return _money(obj.total)
+
+    def get_actions(self, request):
+        # No bulk delete: cancel orders instead (stock goes back).
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
 
     def save_model(self, request, obj, form, change):
         if change and "status" in form.changed_data:
@@ -409,17 +619,24 @@ class OrderAdmin(admin.ModelAdmin):
 # ------------------------------------------------------------------ people & content
 @admin.register(CustomerProfile, site=site)
 class CustomerProfileAdmin(admin.ModelAdmin):
-    list_display = ["user", "user_email", "role", "phone", "is_staff_display"]
-    list_filter = ["role"]
+    """Shopper accounts only. Staff/owner profiles live under Team,
+    so the owner never shows up here as a "customer"."""
+
+    anpu_title = "Customers"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
+    list_display = ["user", "user_email", "phone"]
     search_fields = ["user__username", "user__email", "phone"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(user__is_staff=False)
+
+    def has_add_permission(self, request):
+        # Accounts are created by signing up in the shop.
+        return False
 
     @admin.display(description="Email")
     def user_email(self, obj):
         return obj.user.email
-
-    @admin.display(description="Staff?", boolean=True)
-    def is_staff_display(self, obj):
-        return obj.user.is_staff
 
     def get_readonly_fields(self, request, obj=None):
         # The role label must match the employee group; only the owner
@@ -429,13 +646,25 @@ class CustomerProfileAdmin(admin.ModelAdmin):
 
 @admin.register(Review, site=site)
 class ReviewAdmin(admin.ModelAdmin):
-    list_display = ["product", "rating", "customer", "approved", "created_at"]
+    anpu_title = "Reviews"
+    list_display = ["product", "rating", "review_text", "customer",
+                    "approved", "created_at"]
     list_editable = ["approved"]
     list_filter = ["approved", "rating"]
     search_fields = ["product__name", "title", "body"]
     readonly_fields = ["customer", "product", "order_item", "rating",
                        "title", "body", "created_at", "updated_at"]
     actions = ["approve_reviews", "unapprove_reviews"]
+
+    @admin.display(description="Review")
+    def review_text(self, obj):
+        text = f"{obj.title} — {obj.body}".strip(" —")
+        return text[:90] + ("…" if len(text) > 90 else "")
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
 
     def has_add_permission(self, request):
         return False  # reviews only come from delivered orders
@@ -452,7 +681,17 @@ class ReviewAdmin(admin.ModelAdmin):
 
 
 @admin.register(StoreSettings, site=site)
-class StoreSettingsAdmin(admin.ModelAdmin):
+class StoreSettingsAdmin(PlainLabelsMixin, admin.ModelAdmin):
+    anpu_title = "Store settings"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
+    anpu_labels = {
+        "delivery_fee": "Delivery fee (EGP)",
+        "free_delivery_threshold": "Free delivery over (EGP, after offers)",
+        "delivery_estimate_ar": "Delivery estimate (Arabic)",
+        "whatsapp": "WhatsApp number",
+        "announcement_ar": "Announcement (Arabic)",
+        "card_payment_enabled": "Card payment on (Paymob)",
+    }
     list_display = ["delivery_fee", "free_delivery_threshold",
                     "delivery_estimate", "card_payment_enabled"]
     fieldsets = [
@@ -489,11 +728,18 @@ class StoreSettingsAdmin(admin.ModelAdmin):
 # ------------------------------------------------------------------ advanced
 @admin.register(Address, site=site)
 class AddressAdmin(TechnicalModelAdmin):
+    anpu_title = "Saved addresses"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
     list_display = ["customer", "city", "governorate", "is_default"]
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(InventoryMovement, site=site)
 class InventoryMovementAdmin(TechnicalModelAdmin):
+    anpu_title = "Stock history"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
     list_display = ["variant", "change", "reason", "order", "created_at"]
     list_filter = ["reason"]
     readonly_fields = ["variant", "change", "reason", "order", "note",
@@ -508,13 +754,22 @@ class InventoryMovementAdmin(TechnicalModelAdmin):
 
 @admin.register(WishlistItem, site=site)
 class WishlistAdmin(TechnicalModelAdmin):
+    anpu_title = "Wishlists"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
     list_display = ["customer", "product", "created_at"]
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(SearchLog, site=site)
 class SearchLogAdmin(TechnicalModelAdmin):
-    """What customers searched for and did not find."""
+    """What customers searched for and did not find. Useful for
+    deciding which inspired-by names to add. Bulk delete clears it."""
+
+    anpu_title = "Searches with no results"
     list_display = ["term", "created_at"]
+    ordering = ["-created_at"]
     search_fields = ["term"]
     readonly_fields = ["term", "created_at", "updated_at"]
 
@@ -527,11 +782,29 @@ class SearchLogAdmin(TechnicalModelAdmin):
 
 @admin.register(AuditLog, site=site)
 class AuditLogAdmin(TechnicalModelAdmin):
-    list_display = ["action", "object_repr", "actor", "created_at"]
+    anpu_title = "Audit log"
+    actions = None  # no bulk actions (simple, nothing to delete by accident)
+    list_display = ["action_display", "object_repr", "actor_display",
+                    "created_at"]
     list_filter = ["action"]
     search_fields = ["action", "object_repr"]
     readonly_fields = ["actor", "action", "object_repr", "details",
                        "created_at", "updated_at"]
+
+    ACTION_LABELS = {
+        "order.created": "Order created",
+        "order.cancelled": "Order cancelled",
+        
+    }
+
+    @admin.display(description="What happened", ordering="action")
+    def action_display(self, obj):
+        return self.ACTION_LABELS.get(
+            obj.action, obj.action.replace(".", " ").replace("_", " ").capitalize())
+
+    @admin.display(description="Who")
+    def actor_display(self, obj):
+        return obj.actor or "Shop (customer checkout)"
 
     def has_add_permission(self, request):
         return False

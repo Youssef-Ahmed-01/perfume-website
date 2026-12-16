@@ -7,6 +7,7 @@ models (audit log, stock history, wishlists, saved addresses, tokens)
 never appear as main cards; they sit under "Advanced" for the owner
 (and audit log for managers, who have view permission).
 """
+from django.conf import settings
 from django.contrib import admin
 from django.db.models import Sum
 from django.urls import reverse
@@ -18,6 +19,12 @@ class AnpuAdminSite(admin.AdminSite):
     site_title = "ANPU Admin"
     index_title = "What would you like to do today?"
     index_template = "admin/anpu_index.html"
+    # No technical model sidebar: the dashboard cards are the menu.
+    # (The sidebar listed every model, including Advanced ones, on
+    # every page and squeezed the order/stock tables.)
+    enable_nav_sidebar = False
+    # "View site" goes to the shop, not the backend root (404 locally).
+    site_url = settings.FRONTEND_URL
 
     def index(self, request, extra_context=None):
         user = request.user
@@ -35,6 +42,7 @@ class AnpuAdminSite(admin.AdminSite):
             "can_settings": can("shop.view_storesettings"),
             "can_reviews": can("shop.view_review"),
             "can_audit": can("shop.view_auditlog"),
+            "can_search_logs": can("shop.view_searchlog"),
             "is_owner": user.is_superuser,
             "today_label": today.strftime("%A %d %B %Y"),
         }

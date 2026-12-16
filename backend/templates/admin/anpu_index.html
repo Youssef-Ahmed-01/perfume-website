@@ -8,7 +8,7 @@
   .anpu-note{background:#E5DFD1;border:1px solid #B9A98B;border-radius:14px;
     padding:14px 18px;margin:0 0 14px;font-size:15px;line-height:1.5}
   .anpu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:14px;margin:0 0 18px}
+    gap:14px;margin:0 0 18px;align-items:start}
   .anpu-card{background:#fffdf6;border:1px solid #B9A98B;border-radius:18px;
     padding:18px;box-shadow:0 4px 18px rgba(37,39,34,.06)}
   .anpu-card h2{margin:0 0 6px;font-size:19px;color:#252722}
@@ -56,14 +56,14 @@
       <p class="anpu-sub">waiting for confirmation ·
         {{ anpu.orders_to_ship }} to ship ·
         {{ anpu.orders_today }} order(s) today ·
-        {{ anpu.revenue_today }} EGP today</p>
+        {{ anpu.revenue_today|floatformat:"-2" }} EGP today</p>
       <a class="anpu-btn" href="{% url 'admin:shop_order_changelist' %}?status__exact=pending">Confirm pending orders</a>
       <a class="anpu-btn ghost" href="{% url 'admin:shop_order_changelist' %}">All orders</a>
       {% if anpu.recent_orders %}
       <ul class="anpu-list">
         {% for order in anpu.recent_orders %}
         <li><a href="{% url 'admin:shop_order_change' order.pk %}">{{ order.code }}</a>
-          <span>{{ order.get_status_display }} · {{ order.total }} EGP · {{ order.city }}</span></li>
+          <span>{{ order.get_status_display }} · {{ order.total|floatformat:"-2" }} EGP · {{ order.city }}</span></li>
         {% endfor %}
       </ul>
       {% endif %}
@@ -133,10 +133,10 @@
     {% if anpu.can_settings %}
     <section class="anpu-card">
       <h2>Store settings</h2>
-      <p class="anpu-sub">Delivery {{ anpu.store_settings.delivery_fee }} EGP ·
-        free over {{ anpu.store_settings.free_delivery_threshold }} EGP after offers
+      <p class="anpu-sub">Delivery {{ anpu.store_settings.delivery_fee|floatformat:"-2" }} EGP ·
+        free over {{ anpu.store_settings.free_delivery_threshold|floatformat:"-2" }} EGP after offers
         (not final until the courier price is confirmed).<br>
-        Cash on Delivery is live. Card payment is coming soon (Paymob not connected).</p>
+        Cash on Delivery is live. Card payment is off (Paymob not connected).</p>
       <a class="anpu-btn" href="{% url 'admin:shop_storesettings_changelist' %}">Delivery, contact &amp; announcement</a>
     </section>
     {% endif %}
@@ -155,12 +155,16 @@
 
   <details class="anpu-advanced">
     <summary>Advanced (technical — you rarely need this)</summary>
-    <p class="anpu-sub">Stock history, audit log, saved addresses and wishlists.
+    <p class="anpu-sub">Searches with no results, stock history, audit log,
+      saved addresses and wishlists.
       {% if not anpu.is_owner %}Some of these are owner-only.{% endif %}</p>
     {% if anpu.is_owner %}
     <a class="anpu-btn ghost" href="{% url 'admin:shop_inventorymovement_changelist' %}">Stock history</a>
     <a class="anpu-btn ghost" href="{% url 'admin:shop_address_changelist' %}">Saved addresses</a>
     <a class="anpu-btn ghost" href="{% url 'admin:shop_wishlistitem_changelist' %}">Wishlists</a>
+    {% endif %}
+    {% if anpu.can_search_logs %}
+    <a class="anpu-btn ghost" href="{% url 'admin:shop_searchlog_changelist' %}">Searches with no results</a>
     {% endif %}
     {% if anpu.can_audit %}
     <a class="anpu-btn ghost" href="{% url 'admin:shop_auditlog_changelist' %}">Audit log</a>
