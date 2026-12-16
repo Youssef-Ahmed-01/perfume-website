@@ -68,6 +68,7 @@ class ProductViewSet(ReadPublicWriteAdmin):
         search = params.get("search", "").strip()
         if search:
             matched = qs.filter(Q(name__icontains=search)
+                                | Q(name_ar__icontains=search)
                                 | Q(inspired_by__icontains=search))
             if matched.exists():
                 qs = matched
@@ -77,8 +78,8 @@ class ProductViewSet(ReadPublicWriteAdmin):
                 # name; keep products whose best word is close enough.
                 term = search.lower()
                 keep = []
-                for p in qs.only("id", "name", "inspired_by"):
-                    words = f"{p.name} {p.inspired_by}".lower().split()
+                for p in qs.only("id", "name", "name_ar", "inspired_by"):
+                    words = f"{p.name} {p.name_ar} {p.inspired_by}".lower().split()
                     best = max((difflib.SequenceMatcher(None, term, w).ratio()
                                 for w in words), default=0)
                     if best >= 0.72:
@@ -126,7 +127,9 @@ class BundleViewSet(ReadPublicWriteAdmin):
         if search:
             qs = qs.filter(
                 Q(name__icontains=search)
+                | Q(name_ar__icontains=search)
                 | Q(items__variant__product__name__icontains=search)
+                | Q(items__variant__product__name_ar__icontains=search)
                 | Q(items__variant__product__inspired_by__icontains=search)).distinct()
         return qs
 

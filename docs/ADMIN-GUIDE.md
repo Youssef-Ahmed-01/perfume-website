@@ -110,6 +110,12 @@ Dashboard → **Add a perfume**, then fill in:
 - **Inspired by** — the perfume it is inspired by. Customers can search
   by this name in the shop, so spell it the way they would type it.
 - **Quote** — one short line shown on the product page (optional).
+- **Arabic (العربية) section** — what Arabic shoppers see: **Name (ar)**
+  e.g. `ANPU عود` (brand stays ANPU, descriptor in Arabic), quote,
+  description and top/heart/base notes in Arabic. Inspired-by stays in
+  Latin letters in both languages. Empty Arabic fields fall back to
+  English, so fill them for every real perfume before launch. Arabic
+  names are searchable in the shop (typing عود finds Anpu Oud).
 - **Description & notes** — plain language first, then top/heart/base
   notes. Only true notes for the real perfume.
 - **Gender / Scent family** — Men's, Women's or Unisex. Unisex
@@ -172,7 +178,8 @@ duplicate a perfume to put it in two collections.
 
 A bundle is a set of perfumes sold together for one price.
 
-Dashboard → **Bundles** → **Add bundle**:
+Dashboard → **Bundles** → **Add bundle** (fill **Name (ar)** and
+**Description (ar)** too, e.g. `ANPU مجموعة الاكتشاف`):
 
 - **Name, description, price (EGP)** — price is what the customer pays
   for the set, normally less than buying separately. Admin shows
@@ -334,6 +341,9 @@ Dashboard → **Delivery, contact & announcement** (one page):
   Instagram: `@handle` or full profile link.
 - **Announcement** — optional one line at the top of the shop
   (e.g. a real live offer). Empty = no bar. Keep it one line on phones.
+  Fill **Announcement (ar)** as well, or Arabic shoppers see the English
+  text. Same for **Delivery estimate (ar)** (e.g. `2–5 أيام عمل`) and an
+  offer's **Name (ar)** (e.g. `اشترِ 2 واحصل على 1 مجانًا`).
 - **Card payment** — stays **off**. Admin refuses to switch it on until
   Paymob is really connected, so the shop can never fake a card payment.
 

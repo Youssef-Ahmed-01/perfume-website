@@ -112,7 +112,7 @@ class ProductAdmin(admin.ModelAdmin):
                     "sort_order", "active", "is_test"]
     list_editable = ["sort_order", "active"]
     list_filter = ["gender", "scent_family", "active", "is_test"]
-    search_fields = ["name", "inspired_by", "slug"]
+    search_fields = ["name", "name_ar", "inspired_by", "slug"]
     prepopulated_fields = {"slug": ("name",)}
     filter_horizontal = ["collections"]
     inlines = [VariantInline]
@@ -121,6 +121,13 @@ class ProductAdmin(admin.ModelAdmin):
         ("Perfume", {"fields": ["name", "slug", "inspired_by", "quote"],
                      "description": "Name is what customers see. Inspired-by is "
                                     "searchable in the shop."}),
+        ("Arabic (العربية)", {
+            "fields": ["name_ar", "quote_ar", "description_ar",
+                       "notes_top_ar", "notes_heart_ar", "notes_base_ar"],
+            "description": "What Arabic shoppers see. Name example: ANPU عود "
+                           "(brand stays ANPU, descriptor in Arabic). Inspired-by "
+                           "stays in Latin letters. Empty Arabic fields fall back "
+                           "to English, so fill them before launch."}),
         ("Description & notes", {
             "fields": ["description", "notes_top", "notes_heart", "notes_base"],
             "description": "Only write notes/claims that are true for the real "
@@ -164,7 +171,7 @@ class VariantAdmin(admin.ModelAdmin):
 
 @admin.register(Collection, site=site)
 class CollectionAdmin(admin.ModelAdmin):
-    list_display = ["name", "slug", "sort_order", "active"]
+    list_display = ["name", "name_ar", "slug", "sort_order", "active"]
     list_editable = ["sort_order", "active"]
     prepopulated_fields = {"slug": ("name",)}
 
@@ -183,12 +190,13 @@ class BundleAdmin(admin.ModelAdmin):
                     "available_quantity", "active", "is_test"]
     list_editable = ["active"]
     list_filter = ["active", "is_test"]
-    search_fields = ["name"]
+    search_fields = ["name", "name_ar"]
     prepopulated_fields = {"slug": ("name",)}
     inlines = [BundleItemInline]
     readonly_fields = ["components_total_display", "saving", "available_quantity"]
     fieldsets = [
-        ("Bundle", {"fields": ["name", "slug", "description", "price",
+        ("Bundle", {"fields": ["name", "name_ar", "slug", "description",
+                               "description_ar", "price",
                                "components_total_display", "saving",
                                "available_quantity", "active", "is_test"],
                     "description": "Bundle stock is automatic: it is limited by "
@@ -232,7 +240,7 @@ class OfferAdmin(admin.ModelAdmin):
     search_fields = ["name"]
     filter_horizontal = ["products"]
     fieldsets = [
-        ("Offer", {"fields": ["name", "offer_type", "active", "priority",
+        ("Offer", {"fields": ["name", "name_ar", "offer_type", "active", "priority",
                               "starts_at", "ends_at"],
                    "description": "Offers apply automatically — there are NO "
                                   "coupon codes. Create the offer switched OFF, "
@@ -450,7 +458,7 @@ class StoreSettingsAdmin(admin.ModelAdmin):
     fieldsets = [
         ("Delivery (figures NOT final until courier price is confirmed)", {
             "fields": ["delivery_fee", "free_delivery_threshold",
-                       "delivery_estimate"],
+                       "delivery_estimate", "delivery_estimate_ar"],
             "description": "Currently 70 EGP, free over 2,000 EGP after offers. "
                            "Do not treat these as final until the delivery "
                            "method/price is decided."}),
@@ -458,7 +466,7 @@ class StoreSettingsAdmin(admin.ModelAdmin):
             "fields": ["contact_email", "contact_phone", "whatsapp", "instagram"],
             "description": "Empty is better than wrong: the shop hides contact "
                            "details until real ones are entered here."}),
-        ("Store", {"fields": ["announcement", "card_payment_enabled"],
+        ("Store", {"fields": ["announcement", "announcement_ar", "card_payment_enabled"],
                    "description": "Announcement = optional top bar message. "
                                   "Card payment stays OFF until Paymob is "
                                   "really connected; Cash on Delivery is the "

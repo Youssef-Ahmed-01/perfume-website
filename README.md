@@ -1,6 +1,9 @@
 # ANPU
 
-Perfume e-commerce store for Egypt. English only, prices in EGP, mobile-first.
+Perfume e-commerce store for Egypt. Bilingual English/Arabic (full RTL
+Arabic, re-added 2026-12-16 at Youssef instruction — EN|عربي switcher in
+header/sidebar/footer, choice saved in browser + cookie + `?lang=` link),
+prices in EGP (ج.م in Arabic, Western numerals), mobile-first.
 Cash on Delivery from day one; card payment (Paymob) is coming soon and not
 connected yet — the server rejects card payment instead of faking it.
 
@@ -45,6 +48,16 @@ cd ~/deep-website
 docker compose run --rm backend python manage.py createsuperuser
 ```
 
+## Languages (English / Arabic)
+Customer shop is fully bilingual: every customer string lives in
+`frontend/src/lib/i18n.tsx` (English + Arabic side by side). Arabic is
+full RTL (mirrored sidebar/drawer/arrows, IBM Plex Sans Arabic via
+next/font, no letter-spacing on Arabic, phone/order codes stay
+left-to-right). Product/bundle/offer/collection Arabic text is
+Admin-editable (`*_ar` fields, migration `0005_arabic_bilingual`);
+empty Arabic fields fall back to English. Search works in Arabic and
+English. Admin itself stays English. See ADMIN-GUIDE §5/§11.
+
 ## Tests
 ```bash
 docker compose run --rm backend python manage.py test shop core
@@ -71,8 +84,8 @@ code + phone and never reveals address/name/email; lost-code recovery
 (name+email+phone) reveals only code/status/city.
 
 ## API (base http://localhost:8000/api/)
-Public read: `GET collections/`, `GET products/` (`?search=` matches name +
-inspired-by, `?collection=mens|womens|unisex`, `?scent_family=`,
+Public read: `GET collections/`, `GET products/` (`?search=` matches English
+name + Arabic name + inspired-by, `?collection=mens|womens|unisex`, `?scent_family=`,
 `?ordering=price_asc|price_desc|newest`, 12 per page), `GET products/<slug>/`,
 `GET bundles/` (search also matches bundle contents), `GET offers/` (live only),
 `GET settings/`, `GET reviews/` (approved only).

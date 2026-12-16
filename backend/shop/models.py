@@ -17,8 +17,10 @@ class TimeStamped(models.Model):
 
 class Collection(TimeStamped):
     name = models.CharField(max_length=80, unique=True)  # Men's / Women's / Unisex
+    name_ar = models.CharField(max_length=80, blank=True, help_text="Arabic name shown in the Arabic shop.")
     slug = models.SlugField(max_length=80, unique=True)
     description = models.TextField(blank=True)
+    description_ar = models.TextField(blank=True, help_text="Arabic description.")
     sort_order = models.PositiveIntegerField(default=0)
     active = models.BooleanField(default=True)
 
@@ -52,13 +54,19 @@ class Product(TimeStamped):
         NIGHT = "night", "For the Night"
 
     name = models.CharField(max_length=160)
+    name_ar = models.CharField(max_length=160, blank=True, help_text="Arabic name, e.g. ANPU عود. Searchable in Arabic. Leave empty to show the English name in both languages.")
     slug = models.SlugField(max_length=180, unique=True, blank=True)
-    inspired_by = models.CharField(max_length=160, blank=True, help_text="Inspired-by perfume name; searchable.")
+    inspired_by = models.CharField(max_length=160, blank=True, help_text="Inspired-by perfume name; searchable. Kept in Latin letters in both languages.")
     quote = models.CharField(max_length=255, blank=True)
+    quote_ar = models.CharField(max_length=255, blank=True, help_text="Arabic quote.")
     description = models.TextField(blank=True)
+    description_ar = models.TextField(blank=True, help_text="Arabic description.")
     notes_top = models.CharField(max_length=255, blank=True)
     notes_heart = models.CharField(max_length=255, blank=True)
     notes_base = models.CharField(max_length=255, blank=True)
+    notes_top_ar = models.CharField(max_length=255, blank=True, help_text="Arabic top notes.")
+    notes_heart_ar = models.CharField(max_length=255, blank=True, help_text="Arabic heart notes.")
+    notes_base_ar = models.CharField(max_length=255, blank=True, help_text="Arabic base notes.")
     scent_family = models.CharField(max_length=30, choices=ScentFamily.choices, default=ScentFamily.FRESH)
     gender = models.CharField(max_length=10, choices=Gender.choices, default=Gender.UNISEX)
     collections = models.ManyToManyField(Collection, blank=True, related_name="products")
@@ -128,8 +136,10 @@ class ProductVariant(TimeStamped):
 
 class Bundle(TimeStamped):
     name = models.CharField(max_length=160)
+    name_ar = models.CharField(max_length=160, blank=True, help_text="Arabic bundle name. Searchable in Arabic.")
     slug = models.SlugField(max_length=180, unique=True, blank=True)
     description = models.TextField(blank=True)
+    description_ar = models.TextField(blank=True, help_text="Arabic description.")
     price = models.DecimalField(max_digits=10, decimal_places=2, help_text="Bundle price in EGP (usually less than buying the perfumes separately).")  # EGP
     image_url = models.URLField(blank=True)
     active = models.BooleanField(default=True)
@@ -206,6 +216,7 @@ class Offer(TimeStamped):
         ALL_EXCEPT_SELECTED = "all_except_selected", "All except selected perfumes"
 
     name = models.CharField(max_length=160)
+    name_ar = models.CharField(max_length=160, blank=True, help_text="Arabic offer name shown to Arabic shoppers (e.g. اشترِ 2 واحصل على 1 مجانًا).")
     offer_type = models.CharField(max_length=30, choices=OfferType.choices)
     buy_quantity = models.PositiveIntegerField(default=2, help_text="For Buy X Get Y / percent-at-quantity threshold.")
     get_quantity = models.PositiveIntegerField(default=1, help_text="For Buy X Get Y.")
@@ -372,6 +383,7 @@ class OrderItem(models.Model):
     bundle = models.ForeignKey(Bundle, null=True, blank=True, on_delete=models.SET_NULL)
     # Snapshots survive later product edits/deletion.
     product_name = models.CharField(max_length=200)
+    product_name_ar = models.CharField(max_length=200, blank=True)  # Arabic snapshot for tracking/account
     sku = models.CharField(max_length=64, blank=True)
     size_ml = models.PositiveIntegerField(null=True, blank=True)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -455,11 +467,13 @@ class StoreSettings(TimeStamped):
     delivery_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("70"), help_text="Delivery fee in EGP. NOTE: 70 EGP is not final yet — confirm the courier price before launch.")
     free_delivery_threshold = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("2000"), help_text="Free delivery when the order total AFTER offers reaches this amount (EGP).")
     delivery_estimate = models.CharField(max_length=80, default="2-5 business days")
+    delivery_estimate_ar = models.CharField(max_length=80, blank=True, default="2–5 أيام عمل", help_text="Arabic delivery estimate, e.g. 2–5 أيام عمل.")
     contact_email = models.EmailField(blank=True)
     contact_phone = models.CharField(max_length=30, blank=True)
     whatsapp = models.CharField(max_length=30, blank=True)
     instagram = models.CharField(max_length=120, blank=True)
     announcement = models.CharField(max_length=255, blank=True, help_text="Optional one-line message at the very top of the shop. Leave empty for none.")
+    announcement_ar = models.CharField(max_length=255, blank=True, help_text="Arabic version of the announcement bar. Fill both languages, or Arabic shoppers see the English text.")
     card_payment_enabled = models.BooleanField(default=False, help_text="Paymob not connected yet; keep off.")
 
     class Meta:

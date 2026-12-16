@@ -6,10 +6,29 @@
 
 ## Brand and store basics
 
-- Customers are in Egypt. The site is in English only, priced in Egyptian
-  pounds (EGP), and mobile-first. The Arabic version was removed
-  completely on Youssef's instruction on 12 December 2026. Do not re-add
-  it without a new decision.
+- Customers are in Egypt. The site is bilingual English/Arabic, priced in
+  Egyptian pounds (EGP / ج.م, Western numerals), and mobile-first. Arabic
+  was removed on 12 December 2026, then re-added on 16 December 2026 at
+  Youssef instruction ("we will add arabic language but make it well
+  designed like any fancy website"), reversing English-only. Full RTL:
+  EN|عربي switcher in header/sidebar/footer, persisted
+  (localStorage + cookie + `?lang=`), `html lang/dir`, IBM Plex Sans
+  Arabic, mirrored layout, no letter-spacing on Arabic. All customer UI
+  translated; product/bundle/offer/collection Arabic fields are
+  Admin-editable (`*_ar`, migration 0005) with English fallback;
+  inspired-by names stay Latin; search works in both languages; Admin
+  stays English. Test catalogue Arabic names are ANPU + Arabic
+  descriptor (e.g. ANPU عود) and must be replaced with real products.
+- Prototype parity audit (16 December 2026): shop re-checked against the
+  locked prototype decisions. Fixed: gallery zoom (was missing),
+  account icon visible on mobile header (menu/logo/switcher/account/cart
+  only, no wishlist icon in header), sidebar "All Products", related
+  perfumes by family then gender, bundles banner directly under
+  pagination before scent finder, Back restores exact scroll after data
+  loads, toast never blocks scrolling, larger product bottle art,
+  compact cart thumbnails. Everything else audited as passing (see
+  commit/report). Delivery fee unchanged: 70 EGP, free over 2,000 EGP
+  after offers.
 - Brand direction: "Balanced Botanical Luxury — Botanical Editorial
   Design" (depth, individuality, nature, understated luxury).
 - The green colour scheme was rejected. The store is off-white and cream

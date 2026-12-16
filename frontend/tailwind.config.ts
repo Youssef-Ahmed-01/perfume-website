@@ -11,8 +11,8 @@ const config: Config = {
         stone: "#E5DFD1",
       },
       fontFamily: {
-        serif: ["Georgia", "Times New Roman", "serif"],
-        sans: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "Times New Roman", "serif"],
+        sans: ["system-ui", "-apple-system", "Segoe UI", "var(--font-arabic)", "sans-serif"],
       },
     },
   },

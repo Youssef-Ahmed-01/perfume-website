@@ -6,3 +6,28 @@ html { scroll-behavior: smooth; }
 body { background-color: #F3EEDF; color: #252722; overflow-x: hidden; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Arabic: elegant font, generous line-height, NEVER letter-spacing
+   (tracking breaks Arabic letter joining). */
+html[lang="ar"] body { font-family: var(--font-arabic), "Segoe UI", Tahoma, sans-serif; line-height: 1.75; }
+html[lang="ar"] .font-serif { font-family: var(--font-arabic), "Segoe UI", Tahoma, sans-serif; font-weight: 600; letter-spacing: 0 !important; }
+html[lang="ar"] * { letter-spacing: 0 !important; }
+html[lang="ar"] input, html[lang="ar"] select, html[lang="ar"] textarea, html[lang="ar"] button { font-family: inherit; }
+
+/* Phone numbers, order codes, emails stay left-to-right inside RTL text. */
+.ltr-isolate { direction: ltr; unicode-bidi: isolate; }
+
+/* Edge fade for the Shop-by-mood row follows reading direction. */
+.mood-fade { background: linear-gradient(to left, #F3EEDF, transparent); }
+html[dir="rtl"] .mood-fade { background: linear-gradient(to right, #F3EEDF, transparent); }
+
+/* Back arrow flips in RTL. */
+html[dir="rtl"] .flip-rtl { transform: scaleX(-1); display: inline-block; }
+
+/* Drawer/sidebar slide-in from their logical side. */
+@keyframes slide-in-start { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes slide-in-end { from { transform: translateX(100%); } to { transform: translateX(0); } }
+html[dir="rtl"] .drawer-start { animation: slide-in-end .25s ease-out; }
+html[dir="ltr"] .drawer-start { animation: slide-in-start .25s ease-out; }
+html[dir="rtl"] .drawer-end { animation: slide-in-start .25s ease-out; }
+html[dir="ltr"] .drawer-end { animation: slide-in-end .25s ease-out; }

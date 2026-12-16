@@ -7,7 +7,7 @@ from .models import (Bundle, Collection, Offer, Order, Product,
 class CollectionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Collection
-        fields = ["id", "name", "slug", "description", "sort_order"]
+        fields = ["id", "name", "name_ar", "slug", "description", "description_ar", "sort_order"]
 
 
 class VariantSerializer(serializers.ModelSerializer):
@@ -30,8 +30,10 @@ class ProductSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ["id", "name", "slug", "inspired_by", "quote", "description",
-                  "notes_top", "notes_heart", "notes_base", "scent_family",
+        fields = ["id", "name", "name_ar", "slug", "inspired_by", "quote", "quote_ar",
+                  "description", "description_ar",
+                  "notes_top", "notes_heart", "notes_base",
+                  "notes_top_ar", "notes_heart_ar", "notes_base_ar", "scent_family",
                   "scent_family_label", "gender", "gender_label", "collection_slugs",
                   "image_url", "image_notes_url", "image_box_url", "active",
                   "is_test", "variants", "approved_reviews"]
@@ -47,6 +49,7 @@ class ProductSerializer(serializers.ModelSerializer):
 class BundleItemSerializer(serializers.Serializer):
     variant_id = serializers.IntegerField(source="variant.id")
     product_name = serializers.CharField(source="variant.product.name")
+    product_name_ar = serializers.CharField(source="variant.product.name_ar")
     product_slug = serializers.CharField(source="variant.product.slug")
     sku = serializers.CharField(source="variant.sku")
     size_ml = serializers.IntegerField(source="variant.size_ml")
@@ -62,7 +65,7 @@ class BundleSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Bundle
-        fields = ["id", "name", "slug", "description", "price", "image_url", "active",
+        fields = ["id", "name", "name_ar", "slug", "description", "description_ar", "price", "image_url", "active",
                   "is_test", "items", "components_total", "saving", "available_quantity"]
 
 
@@ -72,7 +75,7 @@ class OfferSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Offer
-        fields = ["id", "name", "offer_type", "buy_quantity", "get_quantity", "percent",
+        fields = ["id", "name", "name_ar", "offer_type", "buy_quantity", "get_quantity", "percent",
                   "scope", "product_ids", "active", "starts_at", "ends_at", "priority"]
 
 
@@ -80,12 +83,14 @@ class StoreSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = StoreSettings
         fields = ["delivery_fee", "free_delivery_threshold", "delivery_estimate",
+                  "delivery_estimate_ar",
                   "contact_email", "contact_phone", "whatsapp", "instagram",
-                  "announcement", "card_payment_enabled"]
+                  "announcement", "announcement_ar", "card_payment_enabled"]
 
 
 class OrderItemSerializer(serializers.Serializer):
     name = serializers.CharField(source="product_name")
+    name_ar = serializers.CharField(source="product_name_ar")
     sku = serializers.CharField()
     size_ml = serializers.IntegerField(allow_null=True)
     unit_price = serializers.DecimalField(max_digits=10, decimal_places=2)

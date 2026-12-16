@@ -39,8 +39,13 @@
 - [ ] Domain name, about $11 per year (estimate). A domain alone still
   needs hosting.
 - [ ] Real product list: which perfumes, real prices, real stock, real
-  notes and descriptions. The current 20 perfumes and 3 bundles are test
-  data only.
+  notes and descriptions — in English AND Arabic (Admin `*_ar` fields).
+  The current 20 perfumes and 3 bundles are test data only, including
+  their Arabic names/descriptions/notes.
+- [ ] Arabic check on a real phone (added 2026-12-16): switch EN|عربي,
+  shop/product/cart/checkout/tracking fully Arabic RTL, no English
+  leftovers, Arabic search finds perfumes, announcement + delivery
+  estimate filled in both languages in Store Settings.
 - [ ] Real contact details: WhatsApp number, Instagram, contact email, and
   working hours. Currently empty in Admin Settings. Never invent them.
 - [ ] Paymob: connect online card payment only when the account and

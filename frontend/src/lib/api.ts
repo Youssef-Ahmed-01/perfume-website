@@ -1,12 +1,14 @@
+import { currentLang, translateApiMessage } from "@/lib/i18n";
+
 export type Variant = { id:number; sku:string; size_ml:number; price:string; compare_at_price:string|null; stock:number; in_stock:boolean; active:boolean };
 export type Review = { id:number; rating:number; title:string; body:string; customer_name:string; created_at:string };
-export type Product = { id:number; name:string; slug:string; inspired_by:string; quote:string; description:string; notes_top:string; notes_heart:string; notes_base:string; scent_family:string; scent_family_label:string; gender:string; gender_label:string; collection_slugs:string[]; image_url:string; image_notes_url:string; image_box_url:string; active:boolean; is_test:boolean; variants:Variant[]; approved_reviews:Review[] };
-export type BundleItem = { variant_id:number; product_name:string; product_slug:string; sku:string; size_ml:number; unit_price:string; quantity:number };
-export type Bundle = { id:number; name:string; slug:string; description:string; price:string; image_url:string; active:boolean; is_test:boolean; items:BundleItem[]; components_total:string; saving:string; available_quantity:number };
-export type Offer = { id:number; name:string; offer_type:string; buy_quantity:number; get_quantity:number; percent:string; scope:string; product_ids:number[]; active:boolean; priority:number };
-export type Settings = { delivery_fee:string; free_delivery_threshold:string; delivery_estimate:string; contact_email:string; contact_phone:string; whatsapp:string; instagram:string; announcement:string; card_payment_enabled:boolean };
+export type Product = { id:number; name:string; name_ar:string; slug:string; inspired_by:string; quote:string; quote_ar:string; description:string; description_ar:string; notes_top:string; notes_heart:string; notes_base:string; notes_top_ar:string; notes_heart_ar:string; notes_base_ar:string; scent_family:string; scent_family_label:string; gender:string; gender_label:string; collection_slugs:string[]; image_url:string; image_notes_url:string; image_box_url:string; active:boolean; is_test:boolean; variants:Variant[]; approved_reviews:Review[] };
+export type BundleItem = { variant_id:number; product_name:string; product_name_ar:string; product_slug:string; sku:string; size_ml:number; unit_price:string; quantity:number };
+export type Bundle = { id:number; name:string; name_ar:string; slug:string; description:string; description_ar:string; price:string; image_url:string; active:boolean; is_test:boolean; items:BundleItem[]; components_total:string; saving:string; available_quantity:number };
+export type Offer = { id:number; name:string; name_ar:string; offer_type:string; buy_quantity:number; get_quantity:number; percent:string; scope:string; product_ids:number[]; active:boolean; priority:number };
+export type Settings = { delivery_fee:string; free_delivery_threshold:string; delivery_estimate:string; delivery_estimate_ar:string; contact_email:string; contact_phone:string; whatsapp:string; instagram:string; announcement:string; announcement_ar:string; card_payment_enabled:boolean };
 export type Paged<T> = { count:number; next:string|null; previous:string|null; results:T[] };
-export type Quote = { items:{type:string;id:number;name:string;quantity:number;unit_price:string;line_total:string}[]; subtotal_before_offers:string; offer_discount:string; offer_breakdown:{offer:string;discount:string}[]; hints:{offer:string;add_more:number;message:string}[]; subtotal_after_offers:string; delivery_fee:string; free_delivery_threshold:string; amount_to_free_delivery:string; total:string; currency:string };
+export type Quote = { items:{type:string;id:number;name:string;quantity:number;unit_price:string;line_total:string}[]; subtotal_before_offers:string; offer_discount:string; offer_breakdown:{offer_id?:number;offer:string;offer_ar?:string;discount:string}[]; hints:{offer:string;offer_ar?:string;add_more:number;message:string}[]; subtotal_after_offers:string; delivery_fee:string; free_delivery_threshold:string; amount_to_free_delivery:string; total:string; currency:string };
 export type AuthUser = { id:number; name:string; email:string; phone:string; role:string; is_staff?:boolean; is_superuser?:boolean };
 
 export const isAdminUser = (u: AuthUser | null | undefined) => Boolean(u && (u.is_staff || u.is_superuser));
@@ -22,7 +24,7 @@ export function adminUrl(): string {
   return local ? `http://${host}:8000/admin/` : "/admin/";
 }
 export type AuthResponse = { token:string; user:AuthUser };
-export type CustomerOrder = { code:string; status:string; payment_method:string; payment_status:string; total:string; delivery_fee:string; created_at:string; items:{name:string;quantity:number;line_total:string}[] };
+export type CustomerOrder = { code:string; status:string; payment_method:string; payment_status:string; total:string; delivery_fee:string; created_at:string; items:{name:string;name_ar?:string;quantity:number;line_total:string}[] };
 
 export function apiBase(): string {
   // Production build sets NEXT_PUBLIC_API_URL="" (empty): API is
@@ -81,10 +83,10 @@ export async function api<T>(path:string, init?:RequestInit):Promise<T> {
   try {
     res = await fetch(`${apiBase()}${path}`, { ...init, headers, cache:"no-store", signal: controller.signal });
   } catch {
-    throw new Error("Could not reach the store. Check your connection and try again.");
+    throw new Error(translateApiMessage("Could not reach the store. Check your connection and try again.", currentLang()));
   } finally { clearTimeout(timer); }
   const data = await res.json().catch(()=>({}));
-  if (!res.ok) throw new Error(errorMessage(data, res.status));
+  if (!res.ok) throw new Error(translateApiMessage(errorMessage(data, res.status), currentLang()));
   return data as T;
 }
 

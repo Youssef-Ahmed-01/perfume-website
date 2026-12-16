@@ -114,7 +114,7 @@ def apply_offers(units, offers):
             groups = len(eligible_idx) // group
             if groups == 0:
                 needed = group - len(eligible_idx)
-                hints.append({"offer": offer.name, "add_more": needed,
+                hints.append({"offer": offer.name, "offer_ar": offer.name_ar, "add_more": needed,
                               "message": f"Add {needed} more eligible perfume(s) for {offer.name}."})
                 continue
             free_count = groups * offer.get_quantity
@@ -131,7 +131,7 @@ def apply_offers(units, offers):
         elif offer.offer_type == Offer.OfferType.PERCENT_AT_QTY:
             if len(eligible_idx) < offer.buy_quantity:
                 needed = offer.buy_quantity - len(eligible_idx)
-                hints.append({"offer": offer.name, "add_more": needed,
+                hints.append({"offer": offer.name, "offer_ar": offer.name_ar, "add_more": needed,
                               "message": f"Add {needed} more eligible perfume(s) for {offer.name}."})
                 continue
             for i in eligible_idx:
@@ -148,7 +148,7 @@ def apply_offers(units, offers):
                 discounted[i] = True
             discount = money(discount)
             total += discount
-            breakdown.append({"offer_id": offer.id, "offer": offer.name, "discount": str(discount)})
+            breakdown.append({"offer_id": offer.id, "offer": offer.name, "offer_ar": offer.name_ar, "discount": str(discount)})
 
     return money(total), breakdown, hints
 
@@ -363,15 +363,18 @@ def create_order(data, customer=None):
             variant = line["variant"]
             OrderItem.objects.create(
                 order=order, variant=variant, product_name=variant.product.name,
+                product_name_ar=variant.product.name_ar,
                 sku=variant.sku, size_ml=variant.size_ml, unit_price=line["unit_price"],
                 quantity=line["quantity"], line_total=line["line_total"])
         else:
             bundle = line["bundle"]
-            contents = [{"name": c.variant.product.name, "sku": c.variant.sku,
+            contents = [{"name": c.variant.product.name,
+                         "name_ar": c.variant.product.name_ar, "sku": c.variant.sku,
                          "size_ml": c.variant.size_ml, "quantity": c.quantity}
                         for c in bundle.items.select_related("variant__product")]
             OrderItem.objects.create(
                 order=order, bundle=bundle, product_name=bundle.name,
+                product_name_ar=bundle.name_ar,
                 unit_price=line["unit_price"], quantity=line["quantity"],
                 line_total=line["line_total"], bundle_contents_snapshot=contents)
 
@@ -437,7 +440,7 @@ def track_order(code, phone_raw):
         "total": str(order.total),
         "currency": "EGP",
         "created_at": order.created_at.isoformat(),
-        "items": [{"name": i.product_name, "quantity": i.quantity,
+        "items": [{"name": i.product_name, "name_ar": i.product_name_ar, "quantity": i.quantity,
                    "line_total": str(i.line_total)} for i in order.items.all()],
         # Deliberately no name, phone, email, street address, instructions, notes.
     }

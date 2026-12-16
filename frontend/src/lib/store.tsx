@@ -1,8 +1,9 @@
 "use client";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useLang } from "@/lib/i18n";
 
-export type CartLine = { type:"variant"|"bundle"; id:number; quantity:number; name:string; unit_price:string; slug?:string; scent_family?:string };
-export type WishItem = { id:number; name:string; slug:string; price:string; scent_family:string; gender_label:string };
+export type CartLine = { type:"variant"|"bundle"; id:number; quantity:number; name:string; name_ar?:string; unit_price:string; slug?:string; scent_family?:string };
+export type WishItem = { id:number; name:string; name_ar?:string; slug:string; price:string; scent_family:string; gender?:string; gender_label:string };
 export type GuestOrder = { code:string; total:string; phone:string; date:string };
 
 type Store = {
@@ -28,6 +29,8 @@ function load<T>(key:string, fallback:T):T {
 }
 
 export function StoreProvider({children}:{children:React.ReactNode}) {
+  const {lang,t}=useLang();
+  const lineName=(l:{name:string;name_ar?:string})=>lang==="ar"&&l.name_ar?l.name_ar:l.name;
   const [cart,setCart]=useState<CartLine[]>([]);
   const [wishlist,setWishlist]=useState<WishItem[]>([]);
   const [guestOrders,setGuestOrders]=useState<GuestOrder[]>([]);
@@ -52,18 +55,18 @@ export function StoreProvider({children}:{children:React.ReactNode}) {
     setCart(prev=>{ const ex=prev.find(x=>x.type===l.type&&x.id===l.id);
       if(ex) return prev.map(x=>x===ex?{...x,quantity:Math.min(99,x.quantity+qty)}:x);
       return [...prev,{...l,quantity:qty}]; });
-    showToast(`Added ${l.name} to cart`);
-  },[showToast]);
+    showToast(t("addedToCart",{name:lineName(l)}));
+  },[showToast,lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const setQty=useCallback((type:string,id:number,qty:number)=>{
     setCart(prev=> qty<1 ? prev.filter(x=>!(x.type===type&&x.id===id)) : prev.map(x=>x.type===type&&x.id===id?{...x,quantity:Math.min(99,qty)}:x));
   },[]);
   const removeLine=useCallback((type:string,id:number)=>{
     setCart(prev=>{ const i=prev.findIndex(x=>x.type===type&&x.id===id);
       if(i>=0){ setLastRemoved({line:prev[i],index:i});
-        setToast(`Removed ${prev[i].name}`); clearTimeout(timer.current);
+        setToast(t("removedFromCart",{name:lineName(prev[i])})); clearTimeout(timer.current);
         timer.current=setTimeout(()=>{setToast("");setLastRemoved(null);},6000); }
       return prev.filter(x=>!(x.type===type&&x.id===id)); });
-  },[]);
+  },[lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const undoRemove=useCallback(()=>{
     setLastRemoved(lr=>{ if(lr) setCart(prev=>{ const next=[...prev];
       next.splice(Math.min(lr.index,next.length),0,lr.line); return next; });
@@ -82,9 +85,9 @@ export function StoreProvider({children}:{children:React.ReactNode}) {
   const value=useMemo<Store>(()=>({cart,addToCart,setQty,removeLine,clearCart,cartCount:cart.reduce((a,x)=>a+x.quantity,0),cartOpen,setCartOpen,wishlist,toggleWish,isWished,toast,showToast,undoRemove,canUndo:Boolean(lastRemoved),guestOrders,saveGuestOrder}),
     [cart,addToCart,setQty,removeLine,clearCart,cartOpen,wishlist,toggleWish,isWished,toast,showToast,undoRemove,lastRemoved,guestOrders,saveGuestOrder]);
   return <Ctx.Provider value={value}>{children}
-    {toast && <div aria-live="polite" className="fixed bottom-24 left-1/2 z-[90] flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-full bg-charcoal px-5 py-3 text-center text-sm font-semibold text-ivory shadow-xl">
+    {toast && <div aria-live="polite" className="pointer-events-none fixed bottom-24 left-1/2 z-[90] flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-full bg-charcoal px-5 py-3 text-center text-sm font-semibold text-ivory shadow-xl">
       <span>{toast}</span>
-      {lastRemoved && <button onClick={undoRemove} className="min-h-[36px] shrink-0 rounded-full bg-ivory px-4 font-bold text-charcoal focus:outline-none focus-visible:ring-2 focus-visible:ring-sand">Undo</button>}
+      {lastRemoved && <button onClick={undoRemove} className="pointer-events-auto min-h-[36px] shrink-0 rounded-full bg-ivory px-4 font-bold text-charcoal focus:outline-none focus-visible:ring-2 focus-visible:ring-sand">{t("undo")}</button>}
     </div>}
   </Ctx.Provider>;
 }
