@@ -19,7 +19,8 @@ is done in the browser. You never need to edit code to run the store.
 ## 1. Rules that protect you (read once)
 
 1. **Cash on Delivery is the only live payment.** Card payment (Paymob)
-   is "coming soon" and is not connected. The shop never pretends a card
+   is not connected and is not shown to shoppers (removed from the
+   shop 2026-12-16, MIXI-simple). The shop never pretends a card
    payment worked, and Admin will not let you switch card payment on
    until it is really connected.
 2. **There are no coupon codes.** Discounts are *offers* that apply
@@ -196,8 +197,8 @@ Good to know:
 - Bundle orders deduct every component from stock atomically — if one
   perfume is short, the whole order is refused, never half-sold.
 - **Offers never discount bundles.** The bundle price is already the deal.
-- The shop banner "Save up to X EGP" is calculated from your real
-  bundles, so it is always honest.
+- Bundle saving pills are calculated from your real
+  bundle prices, so they are always honest.
 
 ---
 

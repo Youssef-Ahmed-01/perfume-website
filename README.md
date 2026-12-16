@@ -99,9 +99,12 @@ Admin-only writes: POST/PUT/DELETE on collections/products/bundles/offers
 
 ## Shop front end (Step 4, 2026-12-14)
 Routes: / shop (Perfumes/Bundles tabs, live search, sort, Shop-by-mood
-colours, pagination 12/page, scent finder, quick view, wishlist),
-/product/<slug>, /bundle/<slug>, /cart (+ slide-in cart drawer),
-/checkout (guest Cash on Delivery, card coming soon), /track
+colours, pagination 12/page, wishlist; MIXI-simple 2026-12-16: no
+quick view/scent finder/bundles banner, Featured + collection tiles),
+/product/<slug>, /bundle/<slug>, /cart (redirects to shop, drawer
+opens — drawer is the only cart),
+/checkout (guest Cash on Delivery only; Paymob not connected and
+not shown to shoppers), /track
 (order code + phone, lost-code recovery, guest orders on this device),
 /contact, /account (sign-in UI only — backend auth endpoints are the
 next step, login is not faked), /wishlist, /policies.

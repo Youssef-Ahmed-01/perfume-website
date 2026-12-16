@@ -49,8 +49,9 @@
 - [ ] Real contact details: WhatsApp number, Instagram, contact email, and
   working hours. Currently empty in Admin Settings. Never invent them.
 - [ ] Paymob: connect online card payment only when the account and
-  credentials are ready. Until then it stays "coming soon" and Cash on
-  Delivery is the only live payment method. Published Paymob rate used in
+  credentials are ready. Until then Cash on Delivery is the only
+  live payment method and card payment is not shown to shoppers
+  (MIXI-simple, 2026-12-16). Published Paymob rate used in
   cost estimates was 2.75% + 3 EGP per card order; confirm the contracted
   rate before launch.
 

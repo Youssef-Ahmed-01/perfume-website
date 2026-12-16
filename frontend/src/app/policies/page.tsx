@@ -13,9 +13,9 @@ export default function PoliciesPage(){
     [t("privacy"),t("policyPrivacyBody")],
   ];
   return <div className="mx-auto max-w-3xl pb-12 pt-6">
-    <h1 className="font-serif text-4xl">{t("deliveryReturns")}</h1>
+    <h1 className="font-serif text-3xl">{t("deliveryReturns")}</h1>
     {sections.map(([title,body])=>(
-      <section key={title} className="mt-6 rounded-[28px] border border-stone bg-white/50 p-6">
+      <section key={title} className="mt-6 rounded-3xl border border-stone bg-white/50 p-6">
         <h2 className="font-serif text-2xl">{title}</h2><p className="mt-2 leading-relaxed text-charcoal/75">{body}</p>
       </section>))}
   </div>;

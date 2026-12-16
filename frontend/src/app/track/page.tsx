@@ -37,8 +37,8 @@ function Track(){
     catch(e:any){ setRecError(e.message); }
   };
   return <div className="mx-auto max-w-3xl pb-12 pt-6">
-    <h1 className="font-serif text-4xl">{t("myOrdersTracking")}</h1>
-    {guestOrders.length>0&&<section className="mt-6 rounded-[28px] border border-stone bg-white/50 p-5" aria-label={t("ordersOnDevice")}>
+    <h1 className="font-serif text-3xl">{t("myOrdersTracking")}</h1>
+    {guestOrders.length>0&&<section className="mt-6 rounded-3xl border border-stone bg-white/50 p-5" aria-label={t("ordersOnDevice")}>
       <h2 className="font-serif text-2xl">{t("ordersOnDevice")}</h2>
       <ul className="mt-3 divide-y divide-stone">{guestOrders.map(o=>(
         <li key={o.code} className="flex flex-wrap items-center justify-between gap-2 py-3">
@@ -46,7 +46,7 @@ function Track(){
           <button className="inline-flex min-h-[48px] items-center rounded-full border border-sand bg-white/70 px-5 text-sm font-bold" onClick={()=>{setCode(o.code);setPhone(o.phone);track(o.code,o.phone);}}>{t("track")}</button>
         </li>))}</ul>
     </section>}
-    <section className="mt-6 rounded-[28px] border border-stone bg-white/50 p-5 sm:p-7" aria-label={t("trackAnOrder")}>
+    <section className="mt-6 rounded-3xl border border-stone bg-white/50 p-5 sm:p-7" aria-label={t("trackAnOrder")}>
       <h2 className="font-serif text-2xl">{t("trackAnOrder")}</h2>
       <p className="mt-1 text-sm text-charcoal/65">{t("trackPrivacy")}</p>
       <form className="mt-5 space-y-4" onSubmit={e=>{e.preventDefault();track();}}>
@@ -54,8 +54,8 @@ function Track(){
         <input id="code" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="ANPU-XXXXXX" dir="ltr" className={inputCls+" ltr-isolate text-start"}/></div>
         <div><label htmlFor="phone" className="mb-1.5 block text-sm font-bold">{t("mobileNumber")}</label>
         <input id="phone" value={phone} onChange={e=>setPhone(e.target.value)} inputMode="tel" placeholder="01012345678" dir="ltr" className={inputCls+" ltr-isolate text-start"}/></div>
-        {error&&<p role="alert" className="rounded-2xl bg-[#F6E3DE] px-4 py-3 font-semibold text-[#7A2E22]">{error}</p>}
-        <button disabled={busy} className={`${btn} w-full !min-h-[56px]`}>{busy?t("checking"):t("trackOrder")}</button>
+        {error&&<p role="alert" className="rounded-3xl bg-dangerbg px-4 py-3 font-semibold text-danger">{error}</p>}
+        <button disabled={busy} className={`${btn} w-full `}>{busy?t("checking"):t("trackOrder")}</button>
       </form>
       {result&&<div className="mt-6 rounded-3xl bg-stone/60 p-5" aria-live="polite">
         <div className="flex flex-wrap items-center justify-between gap-2"><p className="ltr-isolate font-serif text-2xl">{result.code}</p>
@@ -64,18 +64,18 @@ function Track(){
         <ul className="mt-4 divide-y divide-sand/50">{result.items.map((i,x)=><li key={x} className="flex justify-between py-2.5 text-sm"><span>{lang==="ar"&&i.name_ar?i.name_ar:i.name} × {i.quantity}</span><strong>{money(i.line_total)}</strong></li>)}</ul>
       </div>}
     </section>
-    <section className="mt-6 rounded-[28px] border border-stone bg-white/50 p-5 sm:p-7" aria-label={t("lostCode")}>
+    <section className="mt-6 rounded-3xl border border-stone bg-white/50 p-5 sm:p-7" aria-label={t("lostCode")}>
       <h2 className="font-serif text-2xl">{t("lostCode")}</h2>
       <p className="mt-1 text-sm text-charcoal/65">{t("lostCodeBody")}</p>
       <form className="mt-5 space-y-4" onSubmit={recover}>
         <input aria-label={t("fullName")} value={rec.name} onChange={e=>setRec({...rec,name:e.target.value})} placeholder={t("fullName")} className={inputCls}/>
         <input aria-label={t("emailLabel")} value={rec.email} onChange={e=>setRec({...rec,email:e.target.value})} placeholder={t("emailUsedCheckout")} inputMode="email" dir="ltr" className={inputCls+" ltr-isolate text-start"}/>
         <input aria-label={t("mobileNumber")} value={rec.phone} onChange={e=>setRec({...rec,phone:e.target.value})} placeholder="01012345678" inputMode="tel" dir="ltr" className={inputCls+" ltr-isolate text-start"}/>
-        {recError&&<p role="alert" className="rounded-2xl bg-[#F6E3DE] px-4 py-3 font-semibold text-[#7A2E22]">{recError}</p>}
-        <button className={`${btn} w-full !min-h-[56px]`}>{t("recoverMyCode")}</button>
+        {recError&&<p role="alert" className="rounded-3xl bg-dangerbg px-4 py-3 font-semibold text-danger">{recError}</p>}
+        <button className={`${btn} w-full `}>{t("recoverMyCode")}</button>
       </form>
       {recResult&&<ul className="mt-5 space-y-2">{recResult.map((o:any)=>(
-        <li key={o.code} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-stone/60 px-4 py-3">
+        <li key={o.code} className="flex flex-wrap items-center justify-between gap-2 rounded-3xl bg-stone/60 px-4 py-3">
           <span><strong className="ltr-isolate">{o.code}</strong> · {statusLabel(o.status,lang)} · {o.city}</span>
           <button className="min-h-[44px] font-bold underline underline-offset-4" onClick={()=>{setCode(o.code);setPhone(rec.phone);track(o.code,rec.phone);}}>{t("track")}</button>
         </li>))}</ul>}

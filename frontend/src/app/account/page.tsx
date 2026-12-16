@@ -101,19 +101,19 @@ export default function AccountPage() {
 
   if (checking) {
     return <div className="mx-auto max-w-md pb-12 pt-8 text-center">
-      <h1 className="font-serif text-4xl">{t("account")}</h1>
+      <h1 className="font-serif text-3xl">{t("account")}</h1>
       <p className="mt-6 text-sm text-charcoal/65">{t("checkingAccount")}</p>
     </div>;
   }
 
   if (user) {
     return <div className="mx-auto max-w-2xl pb-12 pt-8">
-      <h1 className="text-center font-serif text-4xl">{t("myAccount")}</h1>
-      <div className="mt-6 rounded-[28px] border border-stone bg-white/50 p-6">
+      <h1 className="text-center font-serif text-3xl">{t("myAccount")}</h1>
+      <div className="mt-6 rounded-3xl border border-stone bg-white/50 p-6">
         <p className="font-serif text-2xl">{t("hiName", { name: user.name })}</p>
         <p className="mt-1 text-sm text-charcoal/70"><span className="ltr-isolate">{user.email}</span>{user.phone ? <> · <span className="ltr-isolate">{user.phone}</span></> : ""}</p>
-        {notice && <p role="status" className="mt-4 rounded-2xl bg-stone/70 px-4 py-3 text-sm">{notice}</p>}
-        {error && <p role="alert" className="mt-4 rounded-2xl bg-[#F6E3DE] px-4 py-3 text-sm font-semibold text-[#7A2E22]">{error}</p>}
+        {notice && <p role="status" className="mt-4 rounded-3xl bg-stone/70 px-4 py-3 text-sm">{notice}</p>}
+        {error && <p role="alert" className="mt-4 rounded-3xl bg-dangerbg px-4 py-3 text-sm font-semibold text-danger">{error}</p>}
         <div className="mt-5 flex flex-wrap gap-3">
           {isAdminUser(user) && <a href={adminUrl()} className={btn}>{t("openAdmin")}</a>}
           <Link href="/" className={isAdminUser(user) ? btnGhost : btn}>{t("continueShopping")}</Link>
@@ -125,14 +125,14 @@ export default function AccountPage() {
       {orders === null ? (
         <p className="mt-3 text-sm text-charcoal/65">{t("loadingOrders")}</p>
       ) : orders.length === 0 ? (
-        <div className="mt-3 rounded-[28px] border border-stone bg-white/50 p-6 text-sm leading-relaxed">
+        <div className="mt-3 rounded-3xl border border-stone bg-white/50 p-6 text-sm leading-relaxed">
           <p>{t("noOrdersAccount")}{" "}
             <Link href="/track" className="font-semibold underline underline-offset-4">{t("myOrdersTracking")}</Link>.</p>
         </div>
       ) : (
         <ul className="mt-3 space-y-3">
           {orders.map(o => (
-            <li key={o.code} className="rounded-[28px] border border-stone bg-white/50 p-5">
+            <li key={o.code} className="rounded-3xl border border-stone bg-white/50 p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="ltr-isolate font-serif text-lg">{o.code}</p>
                 <p className="text-sm font-bold">{statusLabel(o.status, lang)}</p>
@@ -156,7 +156,7 @@ export default function AccountPage() {
   };
 
   return <div className="mx-auto max-w-md pb-12 pt-8">
-    <h1 className="text-center font-serif text-4xl">{t("account")}</h1>
+    <h1 className="text-center font-serif text-3xl">{t("account")}</h1>
     {(mode === "signin" || mode === "register") && (
       <div className="mt-6 flex rounded-full border border-sand bg-white/60 p-1" role="tablist" aria-label={t("account")}>
         {(["signin", "register"] as const).map(m => (
@@ -166,12 +166,12 @@ export default function AccountPage() {
           </button>))}
       </div>
     )}
-    <div className="mt-5 rounded-[28px] border border-stone bg-white/50 p-6">
+    <div className="mt-5 rounded-3xl border border-stone bg-white/50 p-6">
       <h2 className="font-serif text-2xl">{titles[mode]}</h2>
       {mode === "forgot" && <p className="mt-2 text-sm leading-relaxed text-charcoal/70">
         {t("forgotBody")}</p>}
-      {notice && <p role="status" className="mt-4 rounded-2xl bg-stone/70 px-4 py-3 text-sm leading-relaxed">{notice}</p>}
-      {error && <p role="alert" className="mt-4 rounded-2xl bg-[#F6E3DE] px-4 py-3 text-sm font-semibold text-[#7A2E22]">{error}</p>}
+      {notice && <p role="status" className="mt-4 rounded-3xl bg-stone/70 px-4 py-3 text-sm leading-relaxed">{notice}</p>}
+      {error && <p role="alert" className="mt-4 rounded-3xl bg-dangerbg px-4 py-3 text-sm font-semibold text-danger">{error}</p>}
       <form className="mt-5 space-y-4" onSubmit={submit} aria-label={titles[mode]}>
         {mode === "register" && (
           <input aria-label={t("fullName")} placeholder={t("fullName")} autoComplete="name" required
@@ -196,7 +196,7 @@ export default function AccountPage() {
         )}
         {(mode === "register" || mode === "reset") &&
           <p className="-mt-2 text-xs text-charcoal/60">{t("passwordHint")}</p>}
-        <button disabled={busy} className={`${btn} w-full !min-h-[56px]`}>
+        <button disabled={busy} className={`${btn} w-full `}>
           {busy ? t("pleaseWait") :
             mode === "signin" ? t("signIn") :
             mode === "register" ? t("createAccount") :

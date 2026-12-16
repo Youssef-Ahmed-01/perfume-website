@@ -11,7 +11,7 @@
   was removed on 12 December 2026, then re-added on 16 December 2026 at
   Youssef instruction ("we will add arabic language but make it well
   designed like any fancy website"), reversing English-only. Full RTL:
-  EN|عربي switcher in header/sidebar/footer, persisted
+  EN|عربي switcher in header/sidebar, persisted
   (localStorage + cookie + `?lang=`), `html lang/dir`, IBM Plex Sans
   Arabic, mirrored layout, no letter-spacing on Arabic. All customer UI
   translated; product/bundle/offer/collection Arabic fields are
@@ -24,7 +24,8 @@
   account icon visible on mobile header (menu/logo/switcher/account/cart
   only, no wishlist icon in header), sidebar "All Products", related
   perfumes by family then gender, bundles banner directly under
-  pagination before scent finder, Back restores exact scroll after data
+  pagination before scent finder (both removed later the same day, see
+  MIXI-simple below), Back restores exact scroll after data
   loads, toast never blocks scrolling, larger product bottle art,
   compact cart thumbnails. Everything else audited as passing (see
   commit/report). Delivery fee unchanged: 70 EGP, free over 2,000 EGP
@@ -260,3 +261,35 @@ Conclusion:
 7. Youssef's phone verdict on the rebuilt shop: easy and simple, Back
    restores his place, cards feel right, and visual parity with the
    approved prototype.
+
+## MIXI-simple build (approved 2026-12-16, "build it simple like MIXI")
+
+Youssef approved all removals R1-R13; wishlist heart and card Add kept.
+Removed: quick-view eye/sheet, scent finder block (git-reversible),
+purple bundles banner, sidebar "Save up to" pill + its fetch,
+"Showing x-y" line (plain count now), mood chip + Bundles count,
+"card payment coming soon" text + disabled checkout radio (Paymob
+documented only, never faked/shown), /cart page (redirects to shop
+with cart drawer open; drawer is the only cart), empty Reviews
+section (shows only with real reviews), card gender/50ml meta and
+duplicate discount signals (family-only meta, one signal; bundle
+saving pill only), repeated COD/delivery/50ml mentions (COD:
+product + checkout + footer; delivery fee: quote/checkout + product
+trust line; 50ml: product meta + contact answer), sidebar cart
+icon/language row/logo repeat, footer placeholder sentence + third
+language switcher (header + sidebar remain), sticky-bar name
+(price + Add only).
+Also: slimmer shop control stack, compact hero + "Featured perfumes"
+(Admin sort order, truthful label, no best-seller claims) + 3
+collection tiles (Men's/Women's/Unisex) on the home view, photo
+first on mobile with one gallery, two-line trust box, drawer =
+progress + total + Checkout, checkout lines read-only, adding opens
+the drawer everywhere (toast only wishlist/remove-undo), sidebar
+rows 50px, footer half height, fewer type sizes/kickers, two radii
+(pill + 24px), four button heights, named offer/danger/bundle
+colours in tailwind config, cleaner bottle label (no printed
+name/50ml), capped pagination. Desktop stays sidebar-only nav.
+Unchanged: EN|AR RTL + Arabic search, cream/charcoal, mood colours,
+predictive/typo/recent search, tabs scroll away, 12/page, 50ml only,
+automatic offers/no coupons, COD, delivery 70/free over 2,000 after
+offers, Back restore, tracking code+phone, staff-only Admin.

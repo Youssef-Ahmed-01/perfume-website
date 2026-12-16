@@ -45,6 +45,8 @@ export function StoreProvider({children}:{children:React.ReactNode}) {
     setWishlist(load<WishItem[]>("deep_wishlist",[]).filter(x=>x&&typeof x.id==="number"));
     setGuestOrders(load<GuestOrder[]>("deep_guest_orders",[]).filter(x=>x&&typeof x.code==="string"));
     ready.current=true;
+    // /cart redirects here with ?cart=1: open the drawer, clean the URL.
+    try{ const u=new URL(window.location.href); if(u.searchParams.get("cart")==="1"){ setCartOpen(true); u.searchParams.delete("cart"); window.history.replaceState(null,"",u.toString()); } }catch{}
   },[]);
   useEffect(()=>{ if(ready.current) localStorage.setItem("deep_cart",JSON.stringify(cart)); },[cart]);
   useEffect(()=>{ if(ready.current) localStorage.setItem("deep_wishlist",JSON.stringify(wishlist)); },[wishlist]);
@@ -55,7 +57,7 @@ export function StoreProvider({children}:{children:React.ReactNode}) {
     setCart(prev=>{ const ex=prev.find(x=>x.type===l.type&&x.id===l.id);
       if(ex) return prev.map(x=>x===ex?{...x,quantity:Math.min(99,x.quantity+qty)}:x);
       return [...prev,{...l,quantity:qty}]; });
-    showToast(t("addedToCart",{name:lineName(l)}));
+    setCartOpen(true);
   },[showToast,lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const setQty=useCallback((type:string,id:number,qty:number)=>{
     setCart(prev=> qty<1 ? prev.filter(x=>!(x.type===type&&x.id===id)) : prev.map(x=>x.type===type&&x.id===id?{...x,quantity:Math.min(99,qty)}:x));
