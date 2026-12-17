@@ -1,4 +1,4 @@
-# ANPU production stack (single small VPS, e.g. Hetzner).
+# MONTU production stack (single small VPS, e.g. Hetzner).
 # Usage: cp .env.example .env.production  (fill in REAL production values)
 #        docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 # Full walkthrough: docs/DEPLOYMENT.md. Do not use this file for local dev.
@@ -33,7 +33,7 @@ services:
       DJANGO_ENV: production
       DJANGO_DEBUG: "0"
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set a long random DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?set your domain, e.g. anpuperfumes.com,www.anpuperfumes.com}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?set your domain, e.g. montufragrances.com,www.montufragrances.com}
       DJANGO_TRUST_PROXY: "1"
       DJANGO_SECURE_COOKIES: "1"
       DJANGO_HSTS_SECONDS: ${DJANGO_HSTS_SECONDS:-0}
@@ -54,7 +54,7 @@ services:
       EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
       EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
       EMAIL_USE_TLS: ${EMAIL_USE_TLS:-1}
-      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-ANPU <no-reply@localhost>}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-MONTU <no-reply@localhost>}
     volumes:
       - media_data:/app/media
     depends_on:
@@ -90,7 +90,7 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      DOMAIN: ${DOMAIN:?set DOMAIN, e.g. anpuperfumes.com}
+      DOMAIN: ${DOMAIN:?set DOMAIN, e.g. montufragrances.com}
     ports:
       - "80:80"
       - "443:443"

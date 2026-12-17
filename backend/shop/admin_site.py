@@ -1,4 +1,4 @@
-"""ANPU Admin home: a plain-English dashboard instead of Django's
+"""مونتو Admin home: a plain-English dashboard instead of Django's
 default model list.
 
 Cards are permission-aware: an employee only sees the numbers and
@@ -14,11 +14,11 @@ from django.urls import reverse
 from django.utils import timezone
 
 
-class AnpuAdminSite(admin.AdminSite):
-    site_header = "ANPU Admin"
-    site_title = "ANPU Admin"
+class MontuAdminSite(admin.AdminSite):
+    site_header = "مونتو Admin"
+    site_title = "مونتو Admin"
     index_title = "What would you like to do today?"
-    index_template = "admin/anpu_index.html"
+    index_template = "admin/montu_index.html"
     # No technical model sidebar: the dashboard cards are the menu.
     # (The sidebar listed every model, including Advanced ones, on
     # every page and squeezed the order/stock tables.)
@@ -116,5 +116,5 @@ class AnpuAdminSite(admin.AdminSite):
              "&percent=40&scope=all&active=0"),
         ]
 
-        extra_context = {**(extra_context or {}), "anpu": stats}
+        extra_context = {**(extra_context or {}), "montu": stats}
         return super().index(request, extra_context=extra_context)

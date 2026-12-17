@@ -1,4 +1,4 @@
-# ANPU
+# MONTU
 
 Perfume e-commerce store for Egypt. Bilingual English/Arabic (full RTL
 Arabic, re-added 2026-12-16 at Youssef instruction — EN|عربي switcher in
@@ -8,10 +8,14 @@ Cash on Delivery from day one; card payment (Paymob) is coming soon and not
 connected yet — the server rejects card payment instead of faking it.
 
 
-## Brand: ANPU (renamed 2026-12-15)
-The brand was renamed from DEEP to **ANPU** on 15 December 2026 because DEEP
-is already used in Egypt. Always write **ANPU**, never ANUBIS, in
-customer-facing copy. Logo files live in `frontend/public/brand/`
+## Brand: MONTU (renamed 2026-12-17, pharaoh style)
+Brand history: DEEP -> ANPU (DEEP already used in Egypt), briefly JACKAL on 2026-12-15, back to ANPU on 2026-12-16, then MONTU (pharaoh style) on 2026-12-17 at Youssef's instruction.
+Logo: seated falcon + tall gold spear (logo No.1, same as the bottle).
+**MONTU is a working name, not cleared:** it is already used as a perfume
+product name in Egypt (VYVOIR, Kemet Perfume). Do not claim handles, buy a
+domain or print labels until a proper Egypt Class 3 / handle / domain
+check is done. Domain/handle examples in docs/config are examples only,
+not claimed or bought. Logo files live in `frontend/public/brand/`
 (compact header logo, full footer logo, favicons). Internal names that still
 say "deep" (folder `~/deep-website`, database name/user, localStorage keys)
 are technical identifiers kept to avoid breakage; customers never see them.

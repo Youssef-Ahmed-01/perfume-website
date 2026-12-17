@@ -1,8 +1,8 @@
-# ANPU — Decisions
+# MONTU — Decisions
 
 > Status: draft, 14 December 2026. This file records decisions already
 > made, so they are not re-argued or accidentally undone. Estimates are
-> marked as estimates. ANPU is the brand name (DEEP -> ANPU, briefly JACKAL on 2026-12-15, back to ANPU on 2026-12-16). Always write ANPU, never ANUBIS.
+> marked as estimates. MONTU is the working brand name (DEEP -> ANPU (DEEP already used in Egypt), briefly JACKAL on 2026-12-15, back to ANPU on 2026-12-16, then MONTU (pharaoh style) on 2026-12-17). MONTU is NOT cleared: already used as a perfume product name in Egypt (VYVOIR, Kemet Perfume); proper Egypt Class 3 / handle / domain check still needed before labels, handles or a domain.
 
 ## Brand and store basics
 
@@ -17,8 +17,8 @@
   translated; product/bundle/offer/collection Arabic fields are
   Admin-editable (`*_ar`, migration 0005) with English fallback;
   inspired-by names stay Latin; search works in both languages; Admin
-  stays English. Test catalogue Arabic names are ANPU + Arabic
-  descriptor (e.g. ANPU عود) and must be replaced with real products.
+  stays English. Test catalogue Arabic names are مونتو + Arabic
+  descriptor (e.g. مونتو عود) and must be replaced with real products.
 - Prototype parity audit (16 December 2026): shop re-checked against the
   locked prototype decisions. Fixed: gallery zoom (was missing),
   account icon visible on mobile header (menu/logo/switcher/account/cart
@@ -30,8 +30,10 @@
   compact cart thumbnails. Everything else audited as passing (see
   commit/report). Delivery fee unchanged: 70 EGP, free over 2,000 EGP
   after offers.
-- Brand direction: "Balanced Botanical Luxury — Botanical Editorial
-  Design" (depth, individuality, nature, understated luxury).
+- Brand direction: pharaoh style / old Kemet golden desert (from
+  2026-12-17), simple and high quality; logo No.1 seated falcon + tall
+  gold spear, same on website and bottle. Cream/charcoal design kept.
+  (Earlier direction was "Balanced Botanical Luxury".)
 - The green colour scheme was rejected. The store is off-white and cream
   throughout with charcoal text and buttons. Forest Green `#183D32` is no
   longer a primary brand colour. Remaining palette: Warm Ivory `#F3EEDF`,

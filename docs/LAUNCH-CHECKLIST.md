@@ -1,22 +1,22 @@
-# ANPU — Launch Checklist
+# MONTU — Launch Checklist
 
 > Status: draft, 14 December 2026. Nothing here is launched yet.
-> Brand history: DEEP -> ANPU (DEEP already used in Egypt), briefly JACKAL
-> on 2026-12-15, back to ANPU on 2026-12-16 at Youssef instruction.
-> Preliminary public check found no ANPU perfume brand or Class 3 record in
-> Egypt, but official ITDA/attorney confirmation is still pending. ANPU
-> handle/domain (@anpuperfumes, anpuperfumes.com) not claimed or bought yet;
-> possible @anpu_egypt/@anpu_eg accounts still to check in the Instagram app.
-> Do not print labels or buy a domain until official clearance is done.
+> Brand history: DEEP -> ANPU (DEEP already used in Egypt), briefly JACKAL on 2026-12-15, back to ANPU on 2026-12-16, then MONTU (pharaoh style) on 2026-12-17 at Youssef's instruction.
+> **MONTU is not cleared:** a quick check on 2026-12-17 found MONTU already
+> used as a perfume product name in Egypt by VYVOIR and Kemet Perfume.
+> Handle/domain examples (@montufragrances, montufragrances.com) are
+> examples only — not claimed or bought. Do not print labels, claim
+> handles or buy a domain until a proper Egypt Class 3 / handle / domain
+> check is done.
 > Checkboxes are empty on purpose: tick them only when really done and
 > checked, not when planned.
 
 ## Decisions Youssef must make
 
-- [ ] ANPU clearance: official Egypt Class 3 trademark confirmation
-  (ITDA/attorney), check @anpu_egypt/@anpu_eg in Instagram, then claim
-  @anpuperfumes and decide on anpuperfumes.com with payment approval.
-  The website says ANPU, but the name is not officially cleared, claimed,
+- [ ] MONTU clearance: proper Egypt Class 3 trademark check
+  (ITDA/attorney) — name already used in Egypt (VYVOIR, Kemet) — plus
+  handle/domain checks, before claiming anything or buying a domain.
+  The website says MONTU, but the name is not officially cleared, claimed,
   or bought yet. Decide before printing labels or buying a domain.
 - [ ] Delivery method: self or local Alexandria courier, versus a
   nationwide courier such as Bosta or Mylerz.
@@ -109,7 +109,7 @@
 - [ ] Perfumes tab shows perfumes only; Bundles tab shows compact bundle
   cards (2 across on phone). Tabs scroll away naturally; only the slim
   header stays pinned.
-- [ ] Live search finds a perfume by ANPU name and by inspired-by name in
+- [ ] Live search finds a perfume by MONTU name and by inspired-by name in
   under 10 seconds, with a clear button. Bundle search matches bundle
   contents.
 - [ ] Shop by mood buttons carry scent-family colours and fill when

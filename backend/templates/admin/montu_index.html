@@ -1,0 +1,174 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<style>
+  .montu-wrap{max-width:1180px}
+  .montu-date{color:#765C43;font-weight:600;margin:0 0 14px}
+  .montu-alert{background:#F6E3DE;border:1px solid #D9A08F;border-radius:14px;
+    padding:14px 18px;margin:0 0 14px;font-size:15px;line-height:1.5}
+  .montu-note{background:#E5DFD1;border:1px solid #B9A98B;border-radius:14px;
+    padding:14px 18px;margin:0 0 14px;font-size:15px;line-height:1.5}
+  .montu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:14px;margin:0 0 18px;align-items:start}
+  .montu-card{background:#fffdf6;border:1px solid #B9A98B;border-radius:18px;
+    padding:18px;box-shadow:0 4px 18px rgba(37,39,34,.06)}
+  .montu-card h2{margin:0 0 6px;font-size:19px;color:#252722}
+  .montu-big{font-size:34px;font-weight:800;line-height:1.1;color:#252722}
+  .montu-sub{color:#5c5648;font-size:14px;line-height:1.5;margin:4px 0 10px}
+  .montu-btn{display:inline-block;background:#252722;color:#F3EEDF !important;
+    border-radius:999px;padding:11px 18px;font-weight:700;font-size:15px;
+    text-decoration:none;margin:4px 6px 4px 0;min-height:24px}
+  .montu-btn:hover{background:#765C43}
+  .montu-btn.ghost{background:transparent;color:#252722 !important;
+    border:1.5px solid #765C43}
+  .montu-btn.ghost:hover{background:#E5DFD1}
+  .montu-list{margin:8px 0;padding:0;list-style:none;font-size:15px}
+  .montu-list li{padding:7px 0;border-bottom:1px solid #E5DFD1;
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .montu-pill{background:#8A3B2E;color:#fff;border-radius:999px;
+    padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+  .montu-section{font-size:21px;margin:22px 0 10px;color:#252722}
+  details.montu-advanced{margin-top:26px;background:#fffdf6;
+    border:1px dashed #B9A98B;border-radius:14px;padding:14px 18px}
+  details.montu-advanced summary{cursor:pointer;font-weight:700;font-size:16px;
+    min-height:32px}
+  @media (max-width:640px){.montu-big{font-size:28px}.montu-card{padding:15px}}
+</style>
+<div class="montu-wrap">
+  <p class="montu-date">{{ montu.today_label }}{% if montu.is_owner %} · You are signed in as the owner{% endif %}</p>
+
+  {% if montu.can_settings and montu.contacts_missing %}
+  <div class="montu-alert"><strong>Before launch:</strong> real WhatsApp / Instagram /
+    email are still missing in
+    <a href="{% url 'admin:shop_storesettings_changelist' %}">Store settings</a>.
+    The shop hides contact details until they are entered — nothing is invented.</div>
+  {% endif %}
+  {% if montu.can_products and montu.products_test %}
+  <div class="montu-note"><strong>Test catalogue:</strong> {{ montu.products_test }}
+    test perfume(s) are still in the shop. Replace them with real products, prices
+    and photos before launch.</div>
+  {% endif %}
+
+  <div class="montu-grid">
+    {% if montu.can_orders %}
+    <section class="montu-card">
+      <h2>Orders</h2>
+      <div class="montu-big">{{ montu.orders_pending }}</div>
+      <p class="montu-sub">waiting for confirmation ·
+        {{ montu.orders_to_ship }} to ship ·
+        {{ montu.orders_today }} order(s) today ·
+        {{ montu.revenue_today|floatformat:"-2" }} EGP today</p>
+      <a class="montu-btn" href="{% url 'admin:shop_order_changelist' %}?status__exact=pending">Confirm pending orders</a>
+      <a class="montu-btn ghost" href="{% url 'admin:shop_order_changelist' %}">All orders</a>
+      {% if montu.recent_orders %}
+      <ul class="montu-list">
+        {% for order in montu.recent_orders %}
+        <li><a href="{% url 'admin:shop_order_change' order.pk %}">{{ order.code }}</a>
+          <span>{{ order.get_status_display }} · {{ order.total|floatformat:"-2" }} EGP · {{ order.city }}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if montu.can_stock %}
+    <section class="montu-card">
+      <h2>Stock</h2>
+      <div class="montu-big">{{ montu.low_stock_count }}</div>
+      <p class="montu-sub">perfume(s) low or sold out (3 or fewer left)</p>
+      <a class="montu-btn" href="{% url 'admin:shop_productvariant_changelist' %}">Update stock &amp; prices</a>
+      {% if montu.low_stock %}
+      <ul class="montu-list">
+        {% for v in montu.low_stock %}
+        <li><span>{{ v.product.name }} {{ v.size_ml }}ml</span>
+          <span class="montu-pill">{{ v.stock }} left</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if montu.can_products %}
+    <section class="montu-card">
+      <h2>Perfumes &amp; bundles</h2>
+      <div class="montu-big">{{ montu.products_active }}</div>
+      <p class="montu-sub">perfumes live in the shop ·
+        {{ montu.bundles_active }} bundle(s)</p>
+      <a class="montu-btn" href="{% url 'admin:shop_product_add' %}">Add a perfume</a>
+      <a class="montu-btn ghost" href="{% url 'admin:shop_product_changelist' %}">All perfumes</a>
+      <a class="montu-btn ghost" href="{% url 'admin:shop_bundle_changelist' %}">Bundles</a>
+      <a class="montu-btn ghost" href="{% url 'admin:shop_collection_changelist' %}">Collections</a>
+    </section>
+    {% endif %}
+
+    {% if montu.can_offers %}
+    <section class="montu-card">
+      <h2>Offers</h2>
+      <div class="montu-big">{{ montu.offers_active }}</div>
+      <p class="montu-sub">offer(s) live now. Offers apply automatically —
+        there are no coupon codes. New offers start switched off.</p>
+      {% for label, url in montu.offer_presets %}
+      <a class="montu-btn ghost" href="{{ url }}">{{ label }}</a>
+      {% endfor %}
+      <br><a class="montu-btn" href="{% url 'admin:shop_offer_changelist' %}">All offers</a>
+    </section>
+    {% endif %}
+
+    {% if montu.can_customers or montu.can_reviews %}
+    <section class="montu-card">
+      <h2>Customers &amp; reviews</h2>
+      {% if montu.can_customers %}
+      <div class="montu-big">{{ montu.customers_count }}</div>
+      <p class="montu-sub">customer account(s)</p>
+      <a class="montu-btn ghost" href="{% url 'admin:shop_customerprofile_changelist' %}">Customers</a>
+      {% endif %}
+      {% if montu.can_reviews %}
+      <p class="montu-sub" style="margin-top:12px"><strong>{{ montu.reviews_waiting }}</strong>
+        review(s) waiting for approval. Only approved reviews from delivered
+        orders show in the shop.</p>
+      <a class="montu-btn" href="{% url 'admin:shop_review_changelist' %}?approved__exact=0">Approve reviews</a>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if montu.can_settings %}
+    <section class="montu-card">
+      <h2>Store settings</h2>
+      <p class="montu-sub">Delivery {{ montu.store_settings.delivery_fee|floatformat:"-2" }} EGP ·
+        free over {{ montu.store_settings.free_delivery_threshold|floatformat:"-2" }} EGP after offers
+        (not final until the courier price is confirmed).<br>
+        Cash on Delivery is live. Card payment is off (Paymob not connected).</p>
+      <a class="montu-btn" href="{% url 'admin:shop_storesettings_changelist' %}">Delivery, contact &amp; announcement</a>
+    </section>
+    {% endif %}
+
+    {% if montu.is_owner %}
+    <section class="montu-card">
+      <h2>Team (employees &amp; admins)</h2>
+      <p class="montu-sub">Add employees with their own login and one role:
+        Manager, Order, Inventory or Content. Never share the owner login.</p>
+      <a class="montu-btn" href="{% url 'admin:auth_user_add' %}">Add an employee</a>
+      <a class="montu-btn ghost" href="{% url 'admin:auth_user_changelist' %}">All users</a>
+      <a class="montu-btn ghost" href="{% url 'admin:auth_group_changelist' %}">Role groups</a>
+    </section>
+    {% endif %}
+  </div>
+
+  <details class="montu-advanced">
+    <summary>Advanced (technical — you rarely need this)</summary>
+    <p class="montu-sub">Searches with no results, stock history, audit log,
+      saved addresses and wishlists.
+      {% if not montu.is_owner %}Some of these are owner-only.{% endif %}</p>
+    {% if montu.is_owner %}
+    <a class="montu-btn ghost" href="{% url 'admin:shop_inventorymovement_changelist' %}">Stock history</a>
+    <a class="montu-btn ghost" href="{% url 'admin:shop_address_changelist' %}">Saved addresses</a>
+    <a class="montu-btn ghost" href="{% url 'admin:shop_wishlistitem_changelist' %}">Wishlists</a>
+    {% endif %}
+    {% if montu.can_search_logs %}
+    <a class="montu-btn ghost" href="{% url 'admin:shop_searchlog_changelist' %}">Searches with no results</a>
+    {% endif %}
+    {% if montu.can_audit %}
+    <a class="montu-btn ghost" href="{% url 'admin:shop_auditlog_changelist' %}">Audit log</a>
+    {% endif %}
+  </details>
+</div>
+{% endblock %}

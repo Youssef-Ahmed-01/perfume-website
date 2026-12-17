@@ -1,4 +1,4 @@
-# ANPU reverse proxy. Caddy gets/renews the HTTPS certificate itself
+# MONTU reverse proxy. Caddy gets/renews the HTTPS certificate itself
 # once DOMAIN points at this server (DNS A record). See DEPLOYMENT.md.
 {$DOMAIN} {
 	encode zstd gzip

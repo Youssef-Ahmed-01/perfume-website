@@ -1,6 +1,6 @@
-# ANPU Admin Guide — running your store without code
+# MONTU Admin Guide — running your store without code
 
-This is the complete manual for the ANPU Admin dashboard. Everything here
+This is the complete manual for the MONTU Admin dashboard. Everything here
 is done in the browser. You never need to edit code to run the store.
 
 - **Shop (customers):** http://localhost:3000 on the laptop
@@ -110,17 +110,17 @@ you can **edit directly in the list** (then press Save at the bottom).
 
 Dashboard → **Add a perfume**, then fill in:
 
-- **Name** — what customers see, e.g. `Anpu Rose`. The slug (web address)
+- **Name** — what customers see, e.g. `Montu Rose`. The slug (web address)
   fills itself in; leave it.
 - **Inspired by** — the perfume it is inspired by. Customers can search
   by this name in the shop, so spell it the way they would type it.
 - **Quote** — one short line shown on the product page (optional).
 - **Arabic (العربية) section** — what Arabic shoppers see: **Name (ar)**
-  e.g. `ANPU عود` (brand stays ANPU, descriptor in Arabic), quote,
+  e.g. `مونتو عود` (brand in Arabic مونتو, descriptor in Arabic), quote,
   description and top/heart/base notes in Arabic. Inspired-by stays in
   Latin letters in both languages. Empty Arabic fields fall back to
   English, so fill them for every real perfume before launch. Arabic
-  names are searchable in the shop (typing عود finds Anpu Oud).
+  names are searchable in the shop (typing عود finds Montu Oud).
 - **Description & notes** — plain language first, then top/heart/base
   notes. Only true notes for the real perfume.
 - **Gender / Scent family** — Men's, Women's or Unisex. Unisex
@@ -136,12 +136,12 @@ Dashboard → **Add a perfume**, then fill in:
 - **Is test** — ticked for test catalogue items. Untick only for real
   products. The dashboard warning counts these.
 - **Photos** — paste `https://` photo links: bottle, notes, box.
-  Empty shows the ANPU placeholder bottle art. Real photos must be one
+  Empty shows the MONTU placeholder bottle art. Real photos must be one
   consistent template (same cap, label size, background) before launch.
 
 At the bottom, **Size, price & stock** (the "variant"):
 
-- **SKU** — your stock code, unique, e.g. `ANPU-ROSE-50`.
+- **SKU** — your stock code, unique, e.g. `MONTU-ROSE-50`.
 - **Size ml** — launch is **50ml only**. One row per perfume.
 - **Price** — EGP. **Compare-at price** — optional old price shown
   crossed out; it must be higher than the price.
@@ -184,7 +184,7 @@ duplicate a perfume to put it in two collections.
 A bundle is a set of perfumes sold together for one price.
 
 Dashboard → **Bundles** → **Add bundle** (fill **Name (ar)** and
-**Description (ar)** too, e.g. `ANPU مجموعة الاكتشاف`):
+**Description (ar)** too, e.g. `MONTU مجموعة الاكتشاف`):
 
 - **Name, description, price (EGP)** — price is what the customer pays
   for the set, normally less than buying separately. Admin shows
@@ -294,7 +294,7 @@ Rules Admin enforces for you:
 
 ### Finding orders
 
-Search by order code (`ANPU-XXXXXX`), customer name, phone or email.
+Search by order code (`MONTU-XXXXXX`), customer name, phone or email.
 Filter by status/payment/governorate, or use the date links.
 Click an order to see items, address, delivery instructions and to add
 **internal notes** (customers never see these).

@@ -1,5 +1,5 @@
 {% extends "admin/change_list.html" %}
 {% comment %}Plain heading ("Orders") instead of Django's
 "Select Order to change".{% endcomment %}
-{% block title %}{{ cl.model_admin.anpu_title|default:cl.opts.verbose_name_plural|capfirst }} | ANPU Admin{% endblock %}
-{% block content_title %}<h1>{{ cl.model_admin.anpu_title|default:cl.opts.verbose_name_plural|capfirst }}</h1>{% endblock %}
+{% block title %}{{ cl.model_admin.montu_title|default:cl.opts.verbose_name_plural|capfirst }} | MONTU Admin{% endblock %}
+{% block content_title %}<h1>{{ cl.model_admin.montu_title|default:cl.opts.verbose_name_plural|capfirst }}</h1>{% endblock %}

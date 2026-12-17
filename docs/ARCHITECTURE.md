@@ -1,6 +1,6 @@
-# ANPU — Architecture
+# MONTU — Architecture
 
-> Status: draft, 14 December 2026. ANPU is the brand name (renamed from DEEP on 2026-12-15).
+> Status: draft, 14 December 2026. MONTU is the working brand name (DEEP -> ANPU (DEEP already used in Egypt), briefly JACKAL on 2026-12-15, back to ANPU on 2026-12-16, then MONTU (pharaoh style) on 2026-12-17; not cleared, already used in Egypt).
 > Youssef said on 14 December 2026 that the name is already used and wants a
 > replacement. No new name has been chosen yet, so the code and this document
 > still say DEEP until he picks one.
@@ -168,7 +168,7 @@ checklist:
   Only the slim menu / logo / account / cart header stays pinned.
   Full-width sidebar on phone, 400 pixel sidebar on laptop. No guest popup.
 - Search and sort are one slim row. Live search with a clear button matches
-  the ANPU product name and the inspired-by perfume name. Bundle search
+  the MONTU product name and the inspired-by perfume name. Bundle search
   also matches what is inside a bundle.
 - Cards are simple: photo, one meta line, name, inspired-by, price, and
   one taller Add button on one line. The quote is on the perfume page.

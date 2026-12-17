@@ -1,4 +1,4 @@
-# ANPU Employees & Admins — who can do what, and how to add people
+# MONTU Employees & Admins — who can do what, and how to add people
 
 Short version: **you (Youssef) are the only Owner/superuser. Every
 employee gets their own login, Staff ticked, Superuser NOT ticked, and
@@ -12,10 +12,10 @@ so an employee cannot bypass them.
 | Role | For | Can do | Cannot do |
 |---|---|---|---|
 | **Owner** (superuser) | Youssef only | Everything: products, offers, orders, settings, users/roles, audit log, delete orders | — (protect this login) |
-| **ANPU Manager** | Trusted right hand running the store | Products, bundles, offers, orders (confirm/ship/deliver/cancel), reviews, customers, store settings, stock, view audit log, CSV export | Add/remove users, change roles, delete orders, delete settings |
-| **ANPU Order Staff** | Packing / courier / customer calls | View orders, change order status, internal notes, export orders, view products/bundles/customers | Edit prices/products/offers/settings; edit customer address/money on an order |
-| **ANPU Inventory Staff** | Counting bottles | View perfumes/bundles, update **stock** numbers, view stock history | See orders/customer details at all; change prices; offers |
-| **ANPU Content Staff** | Writing perfume pages, photos, bundles | Add/edit perfumes, variants, collections, bundles; approve reviews | Orders, customers, offers (money), settings |
+| **MONTU Manager** | Trusted right hand running the store | Products, bundles, offers, orders (confirm/ship/deliver/cancel), reviews, customers, store settings, stock, view audit log, CSV export | Add/remove users, change roles, delete orders, delete settings |
+| **MONTU Order Staff** | Packing / courier / customer calls | View orders, change order status, internal notes, export orders, view products/bundles/customers | Edit prices/products/offers/settings; edit customer address/money on an order |
+| **MONTU Inventory Staff** | Counting bottles | View perfumes/bundles, update **stock** numbers, view stock history | See orders/customer details at all; change prices; offers |
+| **MONTU Content Staff** | Writing perfume pages, photos, bundles | Add/edit perfumes, variants, collections, bundles; approve reviews | Orders, customers, offers (money), settings |
 | Customer | Shoppers | Their own account, orders, wishlist, reviews of delivered orders | Admin (no Admin link is ever shown to them) |
 
 Notes:
@@ -50,11 +50,11 @@ staff account, and never share your login "just for today".
    - **Active** ✔ · **Staff status** ✔ · **Superuser status** ✘
      (superuser is you only — it can see/do everything, including
      creating other superusers).
-   - **Groups**: move **one** ANPU group to the chosen side
+   - **Groups**: move **one** MONTU group to the chosen side
      (Manager / Order Staff / Inventory Staff / Content Staff).
    - Leave **User permissions** empty — the group already has the
      right permissions.
-   - **ANPU profile** at the bottom: set the matching role label and
+   - **MONTU profile** at the bottom: set the matching role label and
      their phone.
 4. Save. Ask them to sign in at http://localhost:8000/admin/ (later:
    https://your-domain/admin/) and confirm they see only their cards.
@@ -78,7 +78,7 @@ User = get_user_model()
 user = User.objects.create_user(
     username="sara.orders", email="sara@example.com",
     password="TEMPORARY-PASSWORD-THEY-CHANGE", is_staff=True)
-user.groups.add(Group.objects.get(name="ANPU Order Staff"))
+user.groups.add(Group.objects.get(name="مونتو Order Staff"))
 CustomerProfile.objects.create(user=user, role="order_staff", phone="")
 ```
 
@@ -88,7 +88,7 @@ CustomerProfile.objects.create(user=user, role="order_staff", phone="")
 
 ## 3. Change someone's role
 
-Admin → Users → their name → change the **group** (remove the old ANPU
+Admin → Users → their name → change the **group** (remove the old MONTU
 group, add the new one) **and** the profile role label to match → Save.
 They may need to log out/in to see the new cards. Promote slowly:
 Order/Inventory/Content → Manager only when you would trust them with

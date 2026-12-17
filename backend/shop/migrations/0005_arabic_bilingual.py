@@ -48,7 +48,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='product',
             name='name_ar',
-            field=models.CharField(blank=True, help_text='Arabic name, e.g. ANPU عود. Searchable in Arabic. Leave empty to show the English name in both languages.', max_length=160),
+            field=models.CharField(blank=True, help_text='Arabic name, e.g. MONTU عود. Searchable in Arabic. Leave empty to show the English name in both languages.', max_length=160),
         ),
         migrations.AddField(
             model_name='product',

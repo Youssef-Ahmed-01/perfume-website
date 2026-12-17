@@ -38,13 +38,13 @@ export function BottleArt({ name, familyKey, imageUrl, className = "", priority 
   return (
     <div className={`relative flex items-end justify-center overflow-hidden ${className}`} style={{ background: `radial-gradient(ellipse 90% 70% at 50% 30%, #fffaf0 0%, ${f.bg} 55%, ${f.deep}40 100%)` }} aria-label={t("bottleOf", { name })} role="img">
       <div className="absolute left-1/2 top-[7%] h-[82%] w-[66%] -translate-x-1/2 rounded-t-full border border-white/60 shadow-[inset_0_0_40px_rgba(255,255,255,0.55)]" style={{ background: `linear-gradient(180deg, ${f.bg} 0%, #ffffff55 70%, transparent 100%)` }} />
-      <svg className="absolute bottom-[6%] start-[8%] h-[34%] w-[30%] opacity-25" viewBox="0 0 60 100" fill="none" stroke={f.deep} strokeWidth="2" aria-hidden><path d="M30 98 C30 60 28 35 30 4" /><path d="M30 70 C14 62 6 48 6 34 C20 38 28 50 30 70Z" /><path d="M30 52 C46 44 54 30 54 16 C40 20 32 32 30 52Z" /></svg>
       <div className={`relative mb-[7%] flex flex-col items-center ${compact ? "w-[62%]" : small ? "w-[36%] max-w-[140px]" : "w-[46%] max-w-[220px]"}`}>
         <div className="h-[26px] w-[52%] rounded-t-[6px] shadow" style={{ background: `linear-gradient(90deg, ${f.deep}, #2b2118 55%, ${f.deep})` }} />
         <div className="h-[7px] w-[34%] bg-gold" />
         <div className="relative flex aspect-[3/3.9] w-full flex-col items-center justify-center overflow-hidden rounded-[9%] border border-charcoal/20 px-1.5 shadow-[0_22px_38px_rgba(37,39,34,0.28)]" style={{ background: `linear-gradient(105deg, #fffdf6 0%, ${f.bg} 48%, #fff8ea 78%, ${f.deep}55 130%)` }}>
           <span className="pointer-events-none absolute inset-y-0 start-[14%] w-[16%] bg-white/50 blur-[6px]" aria-hidden />
-          <span className={`font-serif leading-none text-charcoal ${compact ? "text-[11px]" : small ? "text-[clamp(14px,3.5vw,22px)]" : "text-[clamp(19px,4.5vw,30px)]"}`} dir="ltr">ANPU</span>
+          <Image src="/brand/montu-mark-dark-transparent.png" alt="" aria-hidden width={120} height={136} className={`w-auto object-contain ${compact ? "h-6" : small ? "h-8" : "h-12"}`} />
+          <span className={`font-serif leading-none text-charcoal ${compact ? "text-[11px]" : small ? "text-[clamp(14px,3.5vw,22px)]" : "text-[clamp(19px,4.5vw,30px)]"}`} dir="ltr">MONTU</span>
           {!compact && !small && <span className="mt-1 text-[7px] font-bold uppercase tracking-[0.34em] text-earth">{t("fragrances")}</span>}
           <span className={`mx-auto h-px w-3/5 bg-sand/80 ${compact ? "my-1" : "my-2.5"}`} />
         </div>

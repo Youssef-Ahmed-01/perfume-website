@@ -1,4 +1,4 @@
-# ANPU Performance — measured 2026-12-15 (laptop, local Docker)
+# MONTU Performance — measured 2026-12-15 (laptop, local Docker)
 
 Real measurements from the dell-g3 laptop stack, not estimates.
 Production on a VPS + HTTPS + Caddy gzip/zstd will differ; re-measure
@@ -57,7 +57,7 @@ at Caddy for a few seconds. Do not optimise blindly before launch data.
 | Endpoint | Time | Size |
 |---|---|---|
 | `GET /` (shop home HTML) | ~2.3 ms | 15,941 B |
-| `GET /product/anpu-aqua` | ~13–22 ms | 16,070 B |
+| `GET /product/montu-aqua` | ~13–22 ms | 16,070 B |
 | `GET /api/products/?page=1` | ~33–56 ms | 8,328 B |
 | `GET /api/health/` | ~2 ms | 56 B |
 

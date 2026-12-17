@@ -210,7 +210,7 @@ const D: Record<string, { en: string; ar: string }> = {
   forgotPasswordQ: { en: "Forgot password?", ar: "نسيت كلمة المرور؟" },
   backToSignIn: { en: "Back to sign in", ar: "العودة لتسجيل الدخول" },
   continueAsGuest: { en: "Continue as guest", ar: "المتابعة كزائر" },
-  accountCreated: { en: "Account created. Welcome to ANPU.", ar: "تم إنشاء الحساب. أهلًا بك في ANPU." },
+  accountCreated: { en: "Account created. Welcome to MONTU.", ar: "تم إنشاء الحساب. أهلًا بك في MONTU." },
   welcomeBack: { en: "Welcome back.", ar: "أهلًا بعودتك." },
   signedOutNotice: { en: "Signed out. Your guest cart and orders on this device are still here.", ar: "تم تسجيل الخروج. سلة التسوق وطلباتك كزائر على هذا الجهاز ما زالت موجودة." },
   somethingWrong: { en: "Something went wrong. Please try again.", ar: "حدث خطأ ما. حاول مرة أخرى." },
@@ -366,8 +366,8 @@ const Ctx = createContext<I18n | null>(null);
 export const useLang = () => { const c = useContext(Ctx); if (!c) throw new Error("i18n"); return c; };
 
 const TITLES: Record<Lang, { title: string; description: string }> = {
-  en: { title: "ANPU — Fragrances", description: "ANPU fragrances for Egypt. Perfumes and bundles, prices in EGP, Cash on Delivery." },
-  ar: { title: "ANPU — للعطور", description: "عطور ANPU لمصر. عطور ومجموعات، الأسعار بالجنيه المصري، والدفع عند الاستلام." },
+  en: { title: "مونتو — Fragrances", description: "مونتو fragrances for Egypt. Perfumes and bundles, prices in EGP, Cash on Delivery." },
+  ar: { title: "مونتو — للعطور", description: "عطور MONTU لمصر. عطور ومجموعات، الأسعار بالجنيه المصري، والدفع عند الاستلام." },
 };
 
 export function LangProvider({ children, initialLang = "en" }: { children: React.ReactNode; initialLang?: Lang }) {

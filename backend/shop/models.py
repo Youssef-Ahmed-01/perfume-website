@@ -54,7 +54,7 @@ class Product(TimeStamped):
         NIGHT = "night", "For the Night"
 
     name = models.CharField(max_length=160)
-    name_ar = models.CharField(max_length=160, blank=True, help_text="Arabic name, e.g. ANPU عود. Searchable in Arabic. Leave empty to show the English name in both languages.")
+    name_ar = models.CharField(max_length=160, blank=True, help_text="Arabic name, e.g. MONTU عود. Searchable in Arabic. Leave empty to show the English name in both languages.")
     slug = models.SlugField(max_length=180, unique=True, blank=True)
     inspired_by = models.CharField(max_length=160, blank=True, help_text="Inspired-by perfume name; searchable. Kept in Latin letters in both languages.")
     quote = models.CharField(max_length=255, blank=True)
@@ -71,7 +71,7 @@ class Product(TimeStamped):
     gender = models.CharField(max_length=10, choices=Gender.choices, default=Gender.UNISEX)
     collections = models.ManyToManyField(Collection, blank=True, related_name="products")
     # Placeholder image URLs/paths only until real photos are supplied.
-    image_url = models.URLField(blank=True, help_text="Main bottle photo link (https://...). Leave empty to show the ANPU placeholder bottle art.")
+    image_url = models.URLField(blank=True, help_text="Main bottle photo link (https://...). Leave empty to show the MONTU placeholder bottle art.")
     image_notes_url = models.URLField(blank=True)
     image_box_url = models.URLField(blank=True)
     active = models.BooleanField(default=True, help_text="Ticked = visible in the shop. Untick to hide without deleting.")
@@ -315,7 +315,7 @@ class Address(TimeStamped):
 
 
 def generate_order_code():
-    return "ANPU-" + "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(6))
+    return "MONTU-" + "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(6))
 
 
 class Order(TimeStamped):

@@ -91,7 +91,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='product',
             name='image_url',
-            field=models.URLField(blank=True, help_text='Main bottle photo link (https://...). Leave empty to show the ANPU placeholder bottle art.'),
+            field=models.URLField(blank=True, help_text='Main bottle photo link (https://...). Leave empty to show the MONTU placeholder bottle art.'),
         ),
         migrations.AlterField(
             model_name='product',

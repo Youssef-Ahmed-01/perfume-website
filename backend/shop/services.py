@@ -1,4 +1,4 @@
-"""ANPU business logic: phone validation, offers engine, cart pricing,
+"""مونتو business logic: phone validation, offers engine, cart pricing,
 atomic order creation/cancellation, privacy-safe tracking.
 
 Locked rules:

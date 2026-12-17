@@ -34,7 +34,7 @@ def make_staff(username, group_name=None, superuser=False):
     return user
 
 
-def make_product(name="Anpu Aqua", price=850, stock=5):
+def make_product(name="Montu Aqua", price=850, stock=5):
     product = Product.objects.create(name=name, active=True, is_test=True)
     variant = ProductVariant.objects.create(
         product=product, sku=f"SKU-{product.slug}-50", size_ml=50,
@@ -58,16 +58,16 @@ class RoleGroupTests(TestCase):
 
     def test_sync_roles_idempotent_and_counts(self):
         result = sync_roles()
-        self.assertEqual(set(result), {"ANPU Manager", "ANPU Order Staff",
-                                       "ANPU Inventory Staff",
-                                       "ANPU Content Staff"})
+        self.assertEqual(set(result), {"مونتو Manager", "مونتو Order Staff",
+                                       "مونتو Inventory Staff",
+                                       "مونتو Content Staff"})
         self.assertTrue(all(count > 0 for count in result.values()))
 
     def test_role_permissions_least_privilege(self):
-        manager = make_staff("mgr", "ANPU Manager")
-        order_staff = make_staff("ord", "ANPU Order Staff")
-        inventory = make_staff("inv", "ANPU Inventory Staff")
-        content = make_staff("con", "ANPU Content Staff")
+        manager = make_staff("mgr", "مونتو Manager")
+        order_staff = make_staff("ord", "مونتو Order Staff")
+        inventory = make_staff("inv", "مونتو Inventory Staff")
+        content = make_staff("con", "مونتو Content Staff")
 
         self.assertTrue(manager.has_perm("shop.change_offer"))
         self.assertTrue(manager.has_perm("shop.view_auditlog"))
@@ -88,8 +88,8 @@ class RoleGroupTests(TestCase):
 
     def test_api_writes_enforce_roles(self):
         make_product()
-        order_staff = make_staff("ord2", "ANPU Order Staff")
-        content = make_staff("con2", "ANPU Content Staff")
+        order_staff = make_staff("ord2", "مونتو Order Staff")
+        content = make_staff("con2", "مونتو Content Staff")
         client = APIClient()
 
         client.force_authenticate(order_staff)
@@ -97,7 +97,7 @@ class RoleGroupTests(TestCase):
         self.assertEqual(denied.status_code, 403)
 
         client.force_authenticate(content)
-        allowed = client.post("/api/products/", {"name": "Anpu New"}, format="json")
+        allowed = client.post("/api/products/", {"name": "Montu New"}, format="json")
         self.assertIn(allowed.status_code, (201, 400))  # not 403
         offer_denied = client.post(
             "/api/offers/", {"name": "X", "offer_type": "flat_percent",
@@ -254,8 +254,8 @@ class AdminDashboardTests(TestCase):
         sync_roles()
         make_product()
         self.owner = make_staff("qaowner", superuser=True)
-        self.order_staff = make_staff("qaorders", "ANPU Order Staff")
-        self.inventory = make_staff("qainv", "ANPU Inventory Staff")
+        self.order_staff = make_staff("qaorders", "مونتو Order Staff")
+        self.inventory = make_staff("qainv", "مونتو Inventory Staff")
 
     def test_owner_dashboard_cards_and_advanced(self):
         self.client.force_login(self.owner)
@@ -303,7 +303,7 @@ class AdminSimplicityTests(TestCase):
         sync_roles()
         self.product, self.variant = make_product()
         self.owner = make_staff("simpleowner", superuser=True)
-        self.inventory = make_staff("simpleinv", "ANPU Inventory Staff")
+        self.inventory = make_staff("simpleinv", "مونتو Inventory Staff")
 
     def test_offer_preset_really_starts_switched_off(self):
         self.client.force_login(self.owner)

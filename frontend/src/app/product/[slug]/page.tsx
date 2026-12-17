@@ -42,7 +42,7 @@ export default function ProductPage(){
   const views=[{label:t("bottle"),url:p.image_url},{label:t("notes"),url:p.image_notes_url},{label:t("box"),url:p.image_box_url}];
   const add=()=>{ if(!v) return; addToCart({type:"variant",id:v.id,name,name_ar:p.name_ar,unit_price:v.price,slug:p.slug,scent_family:p.scent_family},qty); };
   const jsonLd={"@context":"https://schema.org","@type":"Product",name:p.name,
-    description:(lang==="ar"&&p.description_ar?p.description_ar:p.description)||undefined,brand:{"@type":"Brand",name:"ANPU"},
+    description:(lang==="ar"&&p.description_ar?p.description_ar:p.description)||undefined,brand:{"@type":"Brand",name:"MONTU"},
     image:p.image_url||undefined,
     offers:v?{"@type":"Offer",priceCurrency:"EGP",price:Number(v.price),
       availability:v.stock>0?"https://schema.org/InStock":"https://schema.org/OutOfStock",

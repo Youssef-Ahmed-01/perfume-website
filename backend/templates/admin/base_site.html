@@ -1,14 +1,14 @@
 {% extends "admin/base.html" %}
-{% block title %}{{ title }} | ANPU Admin{% endblock %}
+{% block title %}{{ title }} | MONTU Admin{% endblock %}
 {% block branding %}
-{% load static %}<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'shop/anpu-favicon-32.png' %}" alt="" width="26" height="26" style="vertical-align:-6px;border-radius:6px;margin-right:8px">ANPU Admin</a></div>
+{% load static %}<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'shop/montu-favicon-32.png' %}" alt="" width="26" height="26" style="vertical-align:-6px;border-radius:6px;margin-right:8px">MONTU Admin</a></div>
 {% endblock %}
 {% block extrahead %}{{ block.super }}
-{% load static %}<link rel="icon" type="image/png" href="{% static 'shop/anpu-favicon-32.png' %}">
+{% load static %}<link rel="icon" type="image/png" href="{% static 'shop/montu-favicon-32.png' %}">
 {% endblock %}
 {% block extrastyle %}{{ block.super }}
 <style>
-/* ANPU Admin is always cream/charcoal: no dark-mode toggle, and the
+/* MONTU Admin is always cream/charcoal: no dark-mode toggle, and the
    same palette even if the phone/computer is in dark mode. */
 html{color-scheme:light;background:#F3EEDF}
 .theme-toggle{display:none !important}

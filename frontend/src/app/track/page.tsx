@@ -51,7 +51,7 @@ function Track(){
       <p className="mt-1 text-sm text-charcoal/65">{t("trackPrivacy")}</p>
       <form className="mt-5 space-y-4" onSubmit={e=>{e.preventDefault();track();}}>
         <div><label htmlFor="code" className="mb-1.5 block text-sm font-bold">{t("orderCode")}</label>
-        <input id="code" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="ANPU-XXXXXX" dir="ltr" className={inputCls+" ltr-isolate text-start"}/></div>
+        <input id="code" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="MONTU-XXXXXX" dir="ltr" className={inputCls+" ltr-isolate text-start"}/></div>
         <div><label htmlFor="phone" className="mb-1.5 block text-sm font-bold">{t("mobileNumber")}</label>
         <input id="phone" value={phone} onChange={e=>setPhone(e.target.value)} inputMode="tel" placeholder="01012345678" dir="ltr" className={inputCls+" ltr-isolate text-start"}/></div>
         {error&&<p role="alert" className="rounded-3xl bg-dangerbg px-4 py-3 font-semibold text-danger">{error}</p>}

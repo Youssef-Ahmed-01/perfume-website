@@ -1,6 +1,6 @@
-"""ANPU Admin: plain-English, role-aware, hard to break.
+"""مونتو Admin: plain-English, role-aware, hard to break.
 
-- Dashboard home: shop/admin_site.py + templates/admin/anpu_index.html
+- Dashboard home: shop/admin_site.py + templates/admin/montu_index.html
 - Order status changes always go through services.set_order_status /
   cancel_order, so cancelling restores stock exactly once even when
   edited inline in the order list or with bulk actions.
@@ -21,13 +21,13 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 
 from . import services
-from .admin_site import AnpuAdminSite
+from .admin_site import MontuAdminSite
 from .models import (Address, AuditLog, Bundle, BundleItem, Collection,
                      CustomerProfile, InventoryMovement, Offer, Order,
                      OrderItem, Product, ProductVariant, Review, SearchLog,
                      StoreSettings, WishlistItem)
 
-site = AnpuAdminSite(name="admin")
+site = MontuAdminSite(name="admin")
 User = get_user_model()
 
 
@@ -36,7 +36,7 @@ def _groups(user):
 
 
 def _is_manager_or_owner(user):
-    return user.is_superuser or "ANPU Manager" in _groups(user)
+    return user.is_superuser or "مونتو Manager" in _groups(user)
 
 
 class TechnicalModelAdmin(admin.ModelAdmin):
@@ -51,15 +51,15 @@ class PlainLabelsMixin:
     """Plain-English field labels (e.g. "Name (Arabic)", not "Name ar")
     without changing model fields or needing a migration."""
 
-    anpu_labels = {}
-    anpu_help_texts = {}
+    montu_labels = {}
+    montu_help_texts = {}
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
-        for name, label in self.anpu_labels.items():
+        for name, label in self.montu_labels.items():
             if name in form.base_fields:
                 form.base_fields[name].label = label
-        for name, text in self.anpu_help_texts.items():
+        for name, text in self.montu_help_texts.items():
             if name in form.base_fields:
                 form.base_fields[name].help_text = text
         return form
@@ -72,7 +72,7 @@ def _money(value):
 
 
 # ------------------------------------------------------------------ users
-class AnpuUserCreationForm(AdminUserCreationForm):
+class MontuUserCreationForm(AdminUserCreationForm):
     """Add-employee form without Django's technical
     "Password-based authentication / LDAP" choice."""
 
@@ -84,14 +84,14 @@ class ProfileInline(admin.StackedInline):
     extra = 0
     max_num = 1
     fields = ["role", "phone"]
-    verbose_name = "ANPU profile (role label + phone)"
-    verbose_name_plural = "ANPU profile (role label + phone)"
+    verbose_name = "مونتو profile (role label + phone)"
+    verbose_name_plural = "مونتو profile (role label + phone)"
 
 
 @admin.register(User, site=site)
-class AnpuUserAdmin(PlainLabelsMixin, UserAdmin):
-    anpu_title = "Team (users)"
-    add_form = AnpuUserCreationForm
+class MontuUserAdmin(PlainLabelsMixin, UserAdmin):
+    montu_title = "Team (users)"
+    add_form = MontuUserCreationForm
     add_fieldsets = [
         (None, {"classes": ["wide"],
                 "fields": ["username", "password1", "password2"]}),
@@ -100,16 +100,16 @@ class AnpuUserAdmin(PlainLabelsMixin, UserAdmin):
     formfield_overrides = {
         models.ManyToManyField: {"widget": forms.CheckboxSelectMultiple},
     }
-    anpu_help_texts = {
+    montu_help_texts = {
         "is_active": "Untick to switch a person off without deleting them.",
         "is_staff": "Ticked = this person can sign in to Admin.",
         "is_superuser": "Owner only (Youssef). Never tick for an employee.",
-        "groups": "Pick ONE ANPU role group for an employee.",
+        "groups": "Pick ONE MONTU role group for an employee.",
         "user_permissions": "Leave empty — the role group already has the "
                             "right permissions.",
     }
     """People who can sign in. Employees: tick Staff, do NOT tick
-    Superuser, add ONE ANPU group. Superuser is Youssef (owner) only.
+    Superuser, add ONE MONTU group. Superuser is Youssef (owner) only.
     See docs/EMPLOYEES-AND-ADMINS.md."""
 
     list_display = ["username", "email", "group_names", "staff_display",
@@ -126,7 +126,7 @@ class AnpuUserAdmin(PlainLabelsMixin, UserAdmin):
         ("Employee access", {
             "fields": ["is_active", "is_staff", "is_superuser", "groups"],
             "description": "Employee = Active + Staff ticked, Superuser NOT "
-                           "ticked, and ONE ANPU group (Manager / Order / "
+                           "ticked, and ONE MONTU group (Manager / Order / "
                            "Inventory / Content). Superuser is the owner "
                            "(Youssef) only — it can do and see everything. "
                            "Untick Active to switch a person off without "
@@ -167,25 +167,25 @@ class AnpuUserAdmin(PlainLabelsMixin, UserAdmin):
 
 
 @admin.register(Group, site=site)
-class AnpuGroupAdmin(GroupAdmin):
+class MontuGroupAdmin(GroupAdmin):
     """Role groups are fixed in code (shop/roles.py) and refreshed on
     every start, so they are view-only here. To change what a role can
     do, the code changes — see docs/EMPLOYEES-AND-ADMINS.md."""
 
-    anpu_title = "Role groups"
+    montu_title = "Role groups"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
     list_display = ["name", "what_they_can_do"]
     fields = ["name"]
     readonly_fields = ["name"]
 
     ROLE_SUMMARY = {
-        "ANPU Manager": "Runs the store: perfumes, offers, orders, "
+        "مونتو Manager": "Runs the store: perfumes, offers, orders, "
                         "settings, reviews. Cannot manage users.",
-        "ANPU Order Staff": "Orders only: confirm, ship, deliver, cancel, "
+        "مونتو Order Staff": "Orders only: confirm, ship, deliver, cancel, "
                             "export. Cannot edit prices or offers.",
-        "ANPU Inventory Staff": "Stock counts only. Cannot see orders or "
+        "مونتو Inventory Staff": "Stock counts only. Cannot see orders or "
                                 "change prices.",
-        "ANPU Content Staff": "Perfume pages, bundles and reviews. "
+        "مونتو Content Staff": "Perfume pages, bundles and reviews. "
                               "Cannot see orders, offers or settings.",
     }
 
@@ -219,12 +219,12 @@ class VariantInline(admin.TabularInline):
 
 @admin.register(Product, site=site)
 class ProductAdmin(PlainLabelsMixin, admin.ModelAdmin):
-    anpu_title = "Perfumes"
+    montu_title = "Perfumes"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
     formfield_overrides = {
         models.ManyToManyField: {"widget": forms.CheckboxSelectMultiple},
     }
-    anpu_labels = {
+    montu_labels = {
         "slug": "Web address (slug)",
         "name_ar": "Name (Arabic)",
         "quote_ar": "Quote (Arabic)",
@@ -251,8 +251,8 @@ class ProductAdmin(PlainLabelsMixin, admin.ModelAdmin):
         ("Arabic (العربية)", {
             "fields": ["name_ar", "quote_ar", "description_ar",
                        "notes_top_ar", "notes_heart_ar", "notes_base_ar"],
-            "description": "What Arabic shoppers see. Name example: ANPU عود "
-                           "(brand stays ANPU, descriptor in Arabic). Inspired-by "
+            "description": "What Arabic shoppers see. Name example: MONTU عود "
+                           "(brand stays MONTU, descriptor in Arabic). Inspired-by "
                            "stays in Latin letters. Empty Arabic fields fall back "
                            "to English, so fill them before launch."}),
         ("Description & notes", {
@@ -268,7 +268,7 @@ class ProductAdmin(PlainLabelsMixin, admin.ModelAdmin):
                                              "perfume without deleting it."}),
         ("Photos", {"fields": ["image_url", "image_notes_url", "image_box_url"],
                     "description": "Paste https photo links (bottle / notes / box). "
-                                   "Empty = ANPU placeholder bottle art. Replace "
+                                   "Empty = MONTU placeholder bottle art. Replace "
                                    "test placeholders with real photos before launch."}),
     ]
 
@@ -280,7 +280,7 @@ class VariantAdmin(admin.ModelAdmin):
     stock count — price/Active are disabled for them in the list form
     and read-only on the detail page."""
 
-    anpu_title = "Stock & prices"
+    montu_title = "Stock & prices"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
     # Stock first so it is visible on a phone without scrolling.
     list_display = ["perfume_name", "stock", "price", "active",
@@ -302,23 +302,23 @@ class VariantAdmin(admin.ModelAdmin):
     def get_changelist_formset(self, request, **kwargs):
         formset = super().get_changelist_formset(request, **kwargs)
         if not (_is_manager_or_owner(request.user)
-                or "ANPU Content Staff" in _groups(request.user)):
+                or "مونتو Content Staff" in _groups(request.user)):
             for field in ("price", "active"):
                 formset.form.base_fields[field].disabled = True
         return formset
 
     def get_readonly_fields(self, request, obj=None):
         if _is_manager_or_owner(request.user) or \
-                "ANPU Content Staff" in _groups(request.user):
+                "مونتو Content Staff" in _groups(request.user):
             return []
         return ["product", "sku", "size_ml", "price", "compare_at_price", "active"]
 
 
 @admin.register(Collection, site=site)
 class CollectionAdmin(PlainLabelsMixin, admin.ModelAdmin):
-    anpu_title = "Collections"
+    montu_title = "Collections"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
-    anpu_labels = {"name_ar": "Name (Arabic)",
+    montu_labels = {"name_ar": "Name (Arabic)",
                    "slug": "Web address (slug)"}
     list_display = ["name", "name_ar_display", "slug", "sort_order",
                     "active"]
@@ -343,9 +343,9 @@ class BundleItemInline(admin.TabularInline):
 
 @admin.register(Bundle, site=site)
 class BundleAdmin(PlainLabelsMixin, admin.ModelAdmin):
-    anpu_title = "Bundles"
+    montu_title = "Bundles"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
-    anpu_labels = {
+    montu_labels = {
         "name_ar": "Name (Arabic)",
         "description_ar": "Description (Arabic)",
         "slug": "Web address (slug)",
@@ -419,7 +419,7 @@ class OfferForm(forms.ModelForm):
 
 @admin.register(Offer, site=site)
 class OfferAdmin(admin.ModelAdmin):
-    anpu_title = "Offers"
+    montu_title = "Offers"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
     form = OfferForm
 
@@ -473,7 +473,7 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order, site=site)
 class OrderAdmin(admin.ModelAdmin):
-    anpu_title = "Orders"
+    montu_title = "Orders"
     # Total early so it is visible on a phone without scrolling.
     list_display = ["code", "status", "total_display", "phone",
                     "customer_name", "city", "governorate",
@@ -597,7 +597,7 @@ class OrderAdmin(admin.ModelAdmin):
     @admin.action(description="Export selected orders to CSV (Excel)")
     def export_csv(self, request, queryset):
         response = HttpResponse(content_type="text/csv")
-        response["Content-Disposition"] = 'attachment; filename="anpu-orders.csv"'
+        response["Content-Disposition"] = 'attachment; filename="montu-orders.csv"'
         writer = csv.writer(response)
         writer.writerow(["Order code", "Date", "Status", "Payment status",
                          "Customer", "Phone", "Email", "Governorate", "City",
@@ -622,7 +622,7 @@ class CustomerProfileAdmin(admin.ModelAdmin):
     """Shopper accounts only. Staff/owner profiles live under Team,
     so the owner never shows up here as a "customer"."""
 
-    anpu_title = "Customers"
+    montu_title = "Customers"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
     list_display = ["user", "user_email", "phone"]
     search_fields = ["user__username", "user__email", "phone"]
@@ -646,7 +646,7 @@ class CustomerProfileAdmin(admin.ModelAdmin):
 
 @admin.register(Review, site=site)
 class ReviewAdmin(admin.ModelAdmin):
-    anpu_title = "Reviews"
+    montu_title = "Reviews"
     list_display = ["product", "rating", "review_text", "customer",
                     "approved", "created_at"]
     list_editable = ["approved"]
@@ -682,9 +682,9 @@ class ReviewAdmin(admin.ModelAdmin):
 
 @admin.register(StoreSettings, site=site)
 class StoreSettingsAdmin(PlainLabelsMixin, admin.ModelAdmin):
-    anpu_title = "Store settings"
+    montu_title = "Store settings"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
-    anpu_labels = {
+    montu_labels = {
         "delivery_fee": "Delivery fee (EGP)",
         "free_delivery_threshold": "Free delivery over (EGP, after offers)",
         "delivery_estimate_ar": "Delivery estimate (Arabic)",
@@ -728,7 +728,7 @@ class StoreSettingsAdmin(PlainLabelsMixin, admin.ModelAdmin):
 # ------------------------------------------------------------------ advanced
 @admin.register(Address, site=site)
 class AddressAdmin(TechnicalModelAdmin):
-    anpu_title = "Saved addresses"
+    montu_title = "Saved addresses"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
     list_display = ["customer", "city", "governorate", "is_default"]
 
@@ -738,7 +738,7 @@ class AddressAdmin(TechnicalModelAdmin):
 
 @admin.register(InventoryMovement, site=site)
 class InventoryMovementAdmin(TechnicalModelAdmin):
-    anpu_title = "Stock history"
+    montu_title = "Stock history"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
     list_display = ["variant", "change", "reason", "order", "created_at"]
     list_filter = ["reason"]
@@ -754,7 +754,7 @@ class InventoryMovementAdmin(TechnicalModelAdmin):
 
 @admin.register(WishlistItem, site=site)
 class WishlistAdmin(TechnicalModelAdmin):
-    anpu_title = "Wishlists"
+    montu_title = "Wishlists"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
     list_display = ["customer", "product", "created_at"]
 
@@ -767,7 +767,7 @@ class SearchLogAdmin(TechnicalModelAdmin):
     """What customers searched for and did not find. Useful for
     deciding which inspired-by names to add. Bulk delete clears it."""
 
-    anpu_title = "Searches with no results"
+    montu_title = "Searches with no results"
     list_display = ["term", "created_at"]
     ordering = ["-created_at"]
     search_fields = ["term"]
@@ -782,7 +782,7 @@ class SearchLogAdmin(TechnicalModelAdmin):
 
 @admin.register(AuditLog, site=site)
 class AuditLogAdmin(TechnicalModelAdmin):
-    anpu_title = "Audit log"
+    montu_title = "Audit log"
     actions = None  # no bulk actions (simple, nothing to delete by accident)
     list_display = ["action_display", "object_repr", "actor_display",
                     "created_at"]

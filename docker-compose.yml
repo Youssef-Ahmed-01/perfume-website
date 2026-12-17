@@ -18,7 +18,7 @@ services:
   backend:
     build: ./backend
     # Local bind mount is owned by the laptop user; run as that user
-    # locally. Production (no bind mount) runs as non-root 'anpu'.
+    # locally. Production (no bind mount) runs as non-root 'montu'.
     user: "1001:1001"  # youssef on dell-g3 (id -u)
     command: sh -c "python manage.py migrate --noinput && python manage.py setup_roles && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 4 --timeout 60"
     environment:
